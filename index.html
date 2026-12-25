@@ -9,17 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
   <style>
-    /* ===========================
-       1. VARIÁVEIS DE IDENTIDADE
-       =========================== */
     :root {
-      --bg-page: #f5f2ed;          /* Off-white / bege quente */
-      --bg-card: #ece8e1;          /* Cinza-bege sutil para cards */
-      --bg-dark: #141413;          /* Grafite / preto fosco */
-      --accent-earth: #8b6c5c;     /* Tom terroso dos círculos 01-05 */
-      --text-main: #1c1b19;        /* Texto principal escuro */
-      --text-muted: #5c5852;       /* Texto secundário */
-      --border-soft: #dcd7ce;      /* Linhas divisórias finas */
+      --bg-page: #f5f2ed;
+      --bg-card: #ece8e1;
+      --bg-dark: #141413;
+      --accent-earth: #8b6c5c;
+      --text-main: #1c1b19;
+      --text-muted: #5c5852;
+      --border-soft: #dcd7ce;
 
       --font-serif: 'Cormorant Garamond', Georgia, serif;
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -30,15 +27,8 @@
       --container: 1120px;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
     body {
       background-color: var(--bg-page);
@@ -49,16 +39,8 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    img {
-      display: block;
-      max-width: 100%;
-      object-fit: cover;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+    img { display: block; max-width: 100%; object-fit: cover; }
+    a { color: inherit; text-decoration: none; }
 
     .container {
       width: 100%;
@@ -67,7 +49,6 @@
       padding: 0 24px;
     }
 
-    /* Botões em formato pílula */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -88,10 +69,7 @@
     .btn-dark { background: var(--bg-dark); color: #ffffff; }
     .btn-outline-light { background: transparent; color: #ffffff; border-color: rgba(255,255,255,0.45); }
 
-    /* Cabeçalho padrão de seção */
-    .section {
-      padding: 88px 0;
-    }
+    .section { padding: 88px 0; }
     .section-header {
       text-align: center;
       max-width: 560px;
@@ -104,14 +82,9 @@
       line-height: 1.1;
       margin-bottom: 10px;
     }
-    .section-header p {
-      color: var(--text-muted);
-      font-size: 14.5px;
-    }
+    .section-header p { color: var(--text-muted); font-size: 14.5px; }
 
-    /* ===========================
-       2. NAVBAR + HERO
-       =========================== */
+    /* HERO */
     .hero {
       position: relative;
       min-height: 88vh;
@@ -141,17 +114,8 @@
       );
       z-index: 1;
     }
-
-    .topbar {
-      position: relative;
-      z-index: 2;
-      padding: 24px 0;
-    }
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .topbar { position: relative; z-index: 2; padding: 24px 0; }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; }
     .logo {
       font-family: var(--font-serif);
       font-size: 22px;
@@ -167,16 +131,9 @@
       border: 1px solid rgba(255,255,255,0.4);
       transition: background 0.2s ease;
     }
-    .topbar-link:hover {
-      background: rgba(255,255,255,0.12);
-    }
+    .topbar-link:hover { background: rgba(255,255,255,0.12); }
 
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      padding-bottom: 64px;
-      max-width: 620px;
-    }
+    .hero-content { position: relative; z-index: 2; padding-bottom: 64px; max-width: 620px; }
     .hero-badge {
       display: inline-block;
       font-size: 12px;
@@ -198,23 +155,10 @@
       margin-bottom: 28px;
       max-width: 500px;
     }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 26px;
-    }
-    .hero-trust {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      font-size: 12.5px;
-      color: rgba(255,255,255,0.78);
-    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+    .hero-trust { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12.5px; color: rgba(255,255,255,0.78); }
 
-    /* ===========================
-       3. O QUE FAZEMOS (2 COLUNAS + ACCORDION)
-       =========================== */
+    /* O QUE FAZEMOS */
     .services-grid {
       display: grid;
       grid-template-columns: 0.95fr 1.05fr;
@@ -228,18 +172,10 @@
       overflow: hidden;
       background: var(--bg-card);
     }
-    .services-photo img {
-      width: 100%;
-      height: 100%;
-    }
+    .services-photo img { width: 100%; height: 100%; }
 
-    .accordion {
-      border-top: 1px solid var(--border-soft);
-      margin-bottom: 28px;
-    }
-    .accordion-item {
-      border-bottom: 1px solid var(--border-soft);
-    }
+    .accordion { border-top: 1px solid var(--border-soft); margin-bottom: 28px; }
+    .accordion-item { border-bottom: 1px solid var(--border-soft); }
     .accordion-trigger {
       width: 100%;
       display: flex;
@@ -255,44 +191,19 @@
       text-align: left;
       cursor: pointer;
     }
-    .accordion-icon {
-      font-size: 18px;
-      font-weight: 300;
-      color: var(--text-muted);
-      transition: transform 0.25s ease;
-    }
-    .accordion-item.active .accordion-icon {
-      transform: rotate(45deg);
-    }
-    .accordion-panel {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.3s ease;
-    }
-    .accordion-panel p {
-      padding-bottom: 18px;
-      font-size: 14px;
-      color: var(--text-muted);
-    }
+    .accordion-icon { font-size: 18px; font-weight: 300; color: var(--text-muted); transition: transform 0.25s ease; }
+    .accordion-item.active .accordion-icon { transform: rotate(45deg); }
+    .accordion-panel { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .accordion-panel p { padding-bottom: 18px; font-size: 14px; color: var(--text-muted); }
 
-    /* Card escuro de destaque */
     .highlight-card {
       background: var(--bg-dark);
       color: #ffffff;
       border-radius: var(--radius-lg);
       padding: 26px 28px;
     }
-    .highlight-card h3 {
-      font-family: var(--font-sans);
-      font-size: 15px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .highlight-card p {
-      font-size: 13px;
-      color: rgba(255,255,255,0.72);
-      margin-bottom: 16px;
-    }
+    .highlight-card h3 { font-family: var(--font-sans); font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .highlight-card p { font-size: 13px; color: rgba(255,255,255,0.72); margin-bottom: 16px; }
     .highlight-list {
       list-style: none;
       display: flex;
@@ -301,15 +212,9 @@
       font-size: 13px;
       color: rgba(255,255,255,0.9);
     }
-    .highlight-list li::before {
-      content: "•";
-      color: var(--accent-earth);
-      margin-right: 8px;
-    }
+    .highlight-list li::before { content: "•"; color: var(--accent-earth); margin-right: 8px; }
 
-    /* ===========================
-       4. PORTFÓLIO (3+3+2)
-       =========================== */
+    /* PORTFÓLIO (3+3+2) */
     .portfolio-grid-top {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -327,53 +232,17 @@
       overflow: hidden;
       transition: transform 0.25s ease;
     }
-    .project-card:hover {
-      transform: translateY(-3px);
-    }
-    .project-thumb {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #dfd9cf;
-      overflow: hidden;
-    }
-    .portfolio-grid-bottom .project-thumb {
-      aspect-ratio: 16 / 10;
-    }
-    .project-thumb img {
-      width: 100%;
-      height: 100%;
-    }
-    .project-meta {
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .project-meta h3 {
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      font-weight: 500;
-    }
-    .project-meta span {
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
+    .project-card:hover { transform: translateY(-3px); }
+    .project-thumb { width: 100%; aspect-ratio: 4 / 3; background: #dfd9cf; overflow: hidden; }
+    .portfolio-grid-bottom .project-thumb { aspect-ratio: 16 / 10; }
+    .project-thumb img { width: 100%; height: 100%; }
+    .project-meta { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .project-meta h3 { font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; }
+    .project-meta span { font-size: 11.5px; color: var(--text-muted); }
 
-    /* ===========================
-       5. COMO FUNCIONA (TIMELINE 01-05)
-       =========================== */
-    .timeline-wrap {
-      max-width: 560px;
-      margin: 0 auto;
-    }
-    .timeline {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-      margin-bottom: 40px;
-    }
+    /* TIMELINE */
+    .timeline-wrap { max-width: 560px; margin: 0 auto; }
+    .timeline { position: relative; display: flex; flex-direction: column; gap: 32px; margin-bottom: 40px; }
     .timeline::before {
       content: "";
       position: absolute;
@@ -383,12 +252,7 @@
       width: 1px;
       background: var(--border-soft);
     }
-    .timeline-step {
-      position: relative;
-      display: flex;
-      gap: 20px;
-      align-items: flex-start;
-    }
+    .timeline-step { position: relative; display: flex; gap: 20px; align-items: flex-start; }
     .step-badge {
       flex-shrink: 0;
       width: 40px;
@@ -404,22 +268,11 @@
       position: relative;
       z-index: 1;
     }
-    .step-body h3 {
-      font-size: 15.5px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .step-body p {
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-    .timeline-cta {
-      text-align: center;
-    }
+    .step-body h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 4px; }
+    .step-body p { font-size: 13.5px; color: var(--text-muted); }
+    .timeline-cta { text-align: center; }
 
-    /* ===========================
-       6. EQUIPE (2 COLUNAS)
-       =========================== */
+    /* EQUIPE */
     .team-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -435,35 +288,13 @@
       background: var(--bg-card);
       margin-bottom: 14px;
     }
-    .team-card-photo img {
-      width: 100%;
-      height: 100%;
-      object-position: top;
-    }
-    .team-card h3 {
-      font-size: 15.5px;
-      font-weight: 600;
-    }
-    .team-card p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    .team-link {
-      font-size: 12.5px;
-      font-weight: 500;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
+    .team-card-photo img { width: 100%; height: 100%; object-position: top; }
+    .team-card h3 { font-size: 15.5px; font-weight: 600; }
+    .team-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+    .team-link { font-size: 12.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 
-    /* ===========================
-       7. DEPOIMENTOS (CARROSSEL)
-       =========================== */
-    .testimonials-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
+    /* DEPOIMENTOS */
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     .testimonial-card {
       background: var(--bg-card);
       border-radius: var(--radius-lg);
@@ -473,29 +304,10 @@
       justify-content: space-between;
       min-height: 220px;
     }
-    .stars {
-      color: var(--text-main);
-      font-size: 13px;
-      letter-spacing: 2px;
-      margin-bottom: 14px;
-    }
-    .testimonial-card blockquote {
-      font-size: 13.5px;
-      color: var(--text-main);
-      line-height: 1.6;
-      margin-bottom: 18px;
-    }
-    .testimonial-author {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-    .carousel-dots {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 24px;
-    }
+    .stars { color: var(--text-main); font-size: 13px; letter-spacing: 2px; margin-bottom: 14px; }
+    .testimonial-card blockquote { font-size: 13.5px; color: var(--text-main); line-height: 1.6; margin-bottom: 18px; }
+    .testimonial-author { font-size: 12.5px; font-weight: 600; color: var(--text-main); }
+    .carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
     .dot {
       width: 7px;
       height: 7px;
@@ -505,45 +317,15 @@
       cursor: pointer;
       transition: background 0.2s ease, transform 0.2s ease;
     }
-    .dot.active {
-      background: var(--bg-dark);
-      transform: scale(1.25);
-    }
+    .dot.active { background: var(--bg-dark); transform: scale(1.25); }
 
-    /* ===========================
-       8. LOCALIZAÇÃO & RODAPÉ
-       =========================== */
-    .location-section {
-      padding: 64px 0;
-      border-top: 1px solid var(--border-soft);
-    }
-    .location-grid {
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: 40px;
-      align-items: center;
-    }
-    .location-info h3 {
-      font-family: var(--font-serif);
-      font-size: 28px;
-      font-weight: 500;
-      margin-bottom: 16px;
-    }
-    .hours-table {
-      width: 100%;
-      max-width: 300px;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      margin-bottom: 20px;
-    }
-    .hours-table td {
-      padding: 6px 0;
-      border-bottom: 1px solid var(--border-soft);
-    }
-    .hours-table td:last-child {
-      text-align: right;
-      color: var(--text-muted);
-    }
+    /* LOCALIZAÇÃO & RODAPÉ */
+    .location-section { padding: 64px 0; border-top: 1px solid var(--border-soft); }
+    .location-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 40px; align-items: center; }
+    .location-info h3 { font-family: var(--font-serif); font-size: 28px; font-weight: 500; margin-bottom: 16px; }
+    .hours-table { width: 100%; max-width: 300px; border-collapse: collapse; font-size: 13.5px; margin-bottom: 20px; }
+    .hours-table td { padding: 6px 0; border-bottom: 1px solid var(--border-soft); }
+    .hours-table td:last-child { text-align: right; color: var(--text-muted); }
     .map-frame {
       width: 100%;
       height: 260px;
@@ -552,63 +334,28 @@
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
     }
-    .map-frame iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
+    .map-frame iframe { width: 100%; height: 100%; border: 0; }
 
-    .footer-bar {
-      background: var(--bg-dark);
-      color: rgba(255,255,255,0.75);
-      padding: 20px 0;
-      font-size: 12px;
-    }
-    .footer-bar-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .footer-bar .logo {
-      color: #ffffff;
-      font-size: 17px;
-    }
+    .footer-bar { background: var(--bg-dark); color: rgba(255,255,255,0.75); padding: 20px 0; font-size: 12px; }
+    .footer-bar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .footer-bar .logo { color: #ffffff; font-size: 17px; }
 
-    /* ===========================
-       9. RESPONSIVO (MOBILE/TABLET)
-       =========================== */
     @media (max-width: 860px) {
-      .services-grid,
-      .location-grid {
-        grid-template-columns: 1fr;
-      }
-      .portfolio-grid-top,
-      .testimonials-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .services-grid, .location-grid { grid-template-columns: 1fr; }
+      .portfolio-grid-top, .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 580px) {
       .section { padding: 64px 0; }
-      .portfolio-grid-top,
-      .portfolio-grid-bottom,
-      .team-grid,
-      .testimonials-grid {
-        grid-template-columns: 1fr;
-      }
+      .portfolio-grid-top, .portfolio-grid-bottom, .team-grid, .testimonials-grid { grid-template-columns: 1fr; }
       .hero-content { padding-bottom: 44px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ===========================
-       HERO
-       =========================== -->
+  <!-- HERO -->
   <header class="hero" id="topo">
-    <!-- Substitua pelo caminho da sua foto de capa -->
-    <img class="hero-bg" src="img/hero.jpg" alt="Imagem de capa" />
+    <img class="hero-bg" src="img/IMG_5452.JPG" alt="Imagem de capa" />
     <div class="hero-overlay"></div>
 
     <div class="topbar">
@@ -636,9 +383,7 @@
   </header>
 
   <main>
-    <!-- ===========================
-         O QUE FAZEMOS
-         =========================== -->
+    <!-- O QUE FAZEMOS -->
     <section class="section" id="servicos">
       <div class="container">
         <div class="section-header">
@@ -648,7 +393,7 @@
 
         <div class="services-grid">
           <div class="services-photo">
-            <img src="img/servicos.jpg" alt="Foto destaque de serviços" />
+            <img src="img/IMG_5453.JPG" alt="Foto destaque de serviços" />
           </div>
 
           <div>
@@ -662,7 +407,6 @@
                   <p>Descrição objetiva do primeiro serviço, mostrando como ele resolve a necessidade do cliente com funcionalidade e identidade.</p>
                 </div>
               </div>
-
               <div class="accordion-item">
                 <button class="accordion-trigger" type="button">
                   <span>Serviço 02</span>
@@ -672,7 +416,6 @@
                   <p>Descrição clara do segundo serviço oferecido pela sua equipe.</p>
                 </div>
               </div>
-
               <div class="accordion-item">
                 <button class="accordion-trigger" type="button">
                   <span>Serviço 03</span>
@@ -682,7 +425,6 @@
                   <p>Descrição clara do terceiro serviço oferecido.</p>
                 </div>
               </div>
-
               <div class="accordion-item">
                 <button class="accordion-trigger" type="button">
                   <span>Serviço 04</span>
@@ -692,7 +434,6 @@
                   <p>Descrição clara do quarto serviço oferecido.</p>
                 </div>
               </div>
-
               <div class="accordion-item">
                 <button class="accordion-trigger" type="button">
                   <span>Serviço 05</span>
@@ -702,7 +443,6 @@
                   <p>Descrição clara do quinto serviço oferecido.</p>
                 </div>
               </div>
-
               <div class="accordion-item">
                 <button class="accordion-trigger" type="button">
                   <span>Assessoria e consultoria</span>
@@ -730,9 +470,7 @@
       </div>
     </section>
 
-    <!-- ===========================
-         NOSSOS PROJETOS (3+3+2)
-         =========================== -->
+    <!-- NOSSOS PROJETOS (3+3+2) -->
     <section class="section" id="projetos">
       <div class="container">
         <div class="section-header">
@@ -742,47 +480,45 @@
 
         <div class="portfolio-grid-top">
           <article class="project-card">
-            <div class="project-thumb"><img src="img/proj-1.jpg" alt="Projeto 1" /></div>
+            <div class="project-thumb"><img src="img/IMG_5454.JPG" alt="Projeto 1" /></div>
             <div class="project-meta"><h3>Projeto 01</h3><span>Categoria</span></div>
           </article>
           <article class="project-card">
-            <div class="project-thumb"><img src="img/proj-2.jpg" alt="Projeto 2" /></div>
+            <div class="project-thumb"><img src="img/IMG_5455.JPG" alt="Projeto 2" /></div>
             <div class="project-meta"><h3>Projeto 02</h3><span>Categoria</span></div>
           </article>
           <article class="project-card">
-            <div class="project-thumb"><img src="img/proj-3.jpg" alt="Projeto 3" /></div>
+            <div class="project-thumb"><img src="img/IMG_5462.JPG" alt="Projeto 3" /></div>
             <div class="project-meta"><h3>Projeto 03</h3><span>Categoria</span></div>
           </article>
           <article class="project-card">
-            <div class="project-thumb"><img src="img/proj-4.jpg" alt="Projeto 4" /></div>
+            <div class="project-thumb"><img src="img/IMG_5463.JPG" alt="Projeto 4" /></div>
             <div class="project-meta"><h3>Projeto 04</h3><span>Categoria</span></div>
           </article>
           <article class="project-card">
-            <div class="project-thumb"><img src="img/proj-5.jpg" alt="Projeto 5" /></div>
+            <div class="project-thumb"><img src="img/IMG_5464.JPG" alt="Projeto 5" /></div>
             <div class="project-meta"><h3>Projeto 05</h3><span>Categoria</span></div>
           </article>
           <article class="project-card">
-            <div class="project-thumb"><img src="img/proj-6.jpg" alt="Projeto 6" /></div>
+            <div class="project-thumb"><img src="img/IMG_5467.JPG" alt="Projeto 6" /></div>
             <div class="project-meta"><h3>Projeto 06</h3><span>Categoria</span></div>
           </article>
         </div>
 
         <div class="portfolio-grid-bottom">
           <article class="project-card">
-            <div class="project-thumb"><img src="img/proj-7.jpg" alt="Projeto 7" /></div>
+            <div class="project-thumb"><img src="img/IMG_5474.JPG" alt="Projeto 7" /></div>
             <div class="project-meta"><h3>Projeto 07</h3><span>Categoria</span></div>
           </article>
           <article class="project-card">
-            <div class="project-thumb"><img src="img/proj-8.jpg" alt="Projeto 8" /></div>
+            <div class="project-thumb"><img src="img/IMG_5475.JPG" alt="Projeto 8" /></div>
             <div class="project-meta"><h3>Projeto 08</h3><span>Categoria</span></div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ===========================
-         COMO FUNCIONA (01-05)
-         =========================== -->
+    <!-- COMO FUNCIONA -->
     <section class="section" id="processo">
       <div class="container">
         <div class="section-header">
@@ -836,9 +572,7 @@
       </div>
     </section>
 
-    <!-- ===========================
-         EQUIPE (2 COLUNAS)
-         =========================== -->
+    <!-- EQUIPE -->
     <section class="section" id="equipe">
       <div class="container">
         <div class="section-header">
@@ -848,14 +582,14 @@
 
         <div class="team-grid">
           <article class="team-card">
-            <div class="team-card-photo"><img src="img/equipe-1.jpg" alt="Profissional 1" /></div>
+            <div class="team-card-photo"><img src="img/IMG_5476.JPG" alt="Profissional 1" /></div>
             <h3>Nome Sobrenome</h3>
             <p>Cargo / Formação</p>
             <a href="https://wa.me/5500000000000" target="_blank" rel="noopener" class="team-link">Falar diretamente</a>
           </article>
 
           <article class="team-card">
-            <div class="team-card-photo"><img src="img/equipe-2.jpg" alt="Profissional 2" /></div>
+            <div class="team-card-photo"><img src="img/IMG_5477.JPG" alt="Profissional 2" /></div>
             <h3>Nome Sobrenome</h3>
             <p>Cargo / Formação</p>
             <a href="https://wa.me/5500000000000" target="_blank" rel="noopener" class="team-link">Falar diretamente</a>
@@ -864,9 +598,7 @@
       </div>
     </section>
 
-    <!-- ===========================
-         DEPOIMENTOS (CARROSSEL)
-         =========================== -->
+    <!-- DEPOIMENTOS -->
     <section class="section" id="depoimentos">
       <div class="container">
         <div class="section-header">
@@ -874,18 +606,13 @@
           <p>Avaliações reais de quem já trabalhou conosco.</p>
         </div>
 
-        <div class="testimonials-grid" id="testimonialsContainer">
-          <!-- Renderizado via JavaScript abaixo -->
-        </div>
-
+        <div class="testimonials-grid" id="testimonialsContainer"></div>
         <div class="carousel-dots" id="carouselDots"></div>
       </div>
     </section>
   </main>
 
-  <!-- ===========================
-       LOCALIZAÇÃO & RODAPÉ
-       =========================== -->
+  <!-- LOCALIZAÇÃO & RODAPÉ -->
   <section class="location-section" id="contato">
     <div class="container location-grid">
       <div class="location-info">
@@ -899,7 +626,6 @@
       </div>
 
       <div class="map-frame">
-        <!-- Substitua o src pelo iframe de incorporação do Google Maps da sua cidade/endereço -->
         <iframe
           title="Mapa de localização"
           loading="lazy"
@@ -917,11 +643,7 @@
     </div>
   </footer>
 
-  <!-- ===========================
-       JAVASCRIPT (ACCORDION + CARROSSEL)
-       =========================== -->
   <script>
-    // 1. Accordion de serviços
     const accordionItems = document.querySelectorAll('.accordion-item');
     accordionItems.forEach((item) => {
       const trigger = item.querySelector('.accordion-trigger');
@@ -944,7 +666,6 @@
       });
     });
 
-    // 2. Carrossel de depoimentos (edite o array para trocar os textos)
     const testimonials = [
       { text: '“Atendimento excelente do início ao fim. Entenderam exatamente o que precisávamos e superaram as expectativas.”', author: 'Cliente 01' },
       { text: '“Equipe muito dedicada, disponível e comprometida com cada detalhe do projeto.”', author: 'Cliente 02' },
