@@ -1,1299 +1,308 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CRM Cobrança & Negociação</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Bibliotecas do Firebase -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caça ao Tesouro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 text-gray-800 font-sans min-h-screen">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 font-sans">
 
-    <!-- Tela de Identificação de Operador -->
-    <div id="loginScreen" class="flex items-center justify-center min-h-screen bg-gray-800">
-        <div class="bg-white p-8 rounded-lg shadow-lg w-96 text-center">
-            <h2 class="text-2xl font-bold mb-2 text-gray-800">Identificação do Operador</h2>
-            <p class="mb-4 text-sm text-gray-600">Selecione seu nome ou cadastre um novo</p>
-            
-            <div id="operatorSelectContainer" class="mb-4">
-                <label class="block text-xs font-bold text-gray-700 mb-1 text-left">Operador Cadastrado:</label>
-                <select id="operatorSelect" class="w-full border p-2 rounded mb-2 bg-white">
-                    <option value="">Selecione...</option>
-                </select>
-                <button onclick="showNewOperatorInput()" class="text-xs text-blue-600 underline text-left block">Cadastrar novo operador</button>
-            </div>
+  <main class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 space-y-6">
 
-            <div id="operatorNewContainer" class="mb-4 hidden">
-                <label class="block text-xs font-bold text-gray-700 mb-1 text-left">Nome do Novo Operador:</label>
-                <input type="text" id="newOperatorNameInput" class="w-full border p-2 rounded mb-2 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ex: Adeildo">
-                <button onclick="hideNewOperatorInput()" class="text-xs text-gray-600 underline text-left block">Selecionar da lista existente</button>
-            </div>
+    <!-- Cabeçalho -->
+    <header class="text-center space-y-1">
+      <h1 class="text-2xl font-bold text-amber-400">Caça ao Tesouro</h1>
+      <p id="status-badge" class="text-xs text-slate-400">Aguardando início...</p>
+    </header>
 
-            <button onclick="login()" class="w-full bg-blue-600 text-white p-2 rounded font-bold hover:bg-blue-700 transition">Entrar no CRM</button>
-        </div>
+    <!-- Barra de Progresso -->
+    <div id="progress-container" class="hidden space-y-1">
+      <div class="flex justify-between text-xs text-slate-400">
+        <span id="progress-text">Pista 1 de 3</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+        <div id="progress-bar" class="bg-amber-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
     </div>
 
-    <!-- Aplicativo Principal -->
-    <div id="appScreen" class="hidden">
-        <header class="bg-blue-800 text-white p-4 shadow-md flex justify-between items-center">
-            <h1 class="text-xl font-bold"><i class="fas fa-handshake"></i> CRM Cobrança Ativa</h1>
-            <div class="flex items-center space-x-4">
-                <span class="text-sm">Operador: <strong id="operatorNameDisplay"></strong></span>
-                <button onclick="logout()" class="text-sm underline hover:text-gray-300">Trocar</button>
-            </div>
-        </header>
+    <!-- Tela 1: Início -->
+    <section id="screen-start" class="text-center space-y-5 py-4">
+      <div class="text-5xl">🗺️</div>
+      <p class="text-slate-300 text-sm leading-relaxed">
+        Clique no botão abaixo para receber o primeiro desafio. Para liberar a próxima pista, será necessário tirar uma foto comprovando a missão cumprida.
+      </p>
+      <div class="space-y-2 text-left">
+        <label for="player-name" class="text-xs text-slate-400">Nome do participante ou equipe (opcional):</label>
+        <input id="player-name" type="text" placeholder="Ex: Equipe A"
+          class="w-full rounded-xl bg-slate-800 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+      </div>
+      <button id="btn-start"
+        class="w-full bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-slate-950 font-bold py-3 rounded-xl transition cursor-pointer">
+        Iniciar Caça ao Tesouro
+      </button>
+    </section>
 
-        <!-- Navegação, Busca Global e Ações -->
-        <div class="container mx-auto p-4 flex flex-col md:flex-row justify-between items-center mt-4 gap-4">
-            <div class="flex space-x-2 w-full md:w-auto flex-wrap gap-2">
-                <button onclick="switchTab('active')" id="btnTabActive" class="px-4 py-2 bg-blue-600 text-white rounded font-bold">Painel Principal (Ativos)</button>
-                <button onclick="switchTab('recurring')" id="btnTabRecurring" class="px-4 py-2 bg-gray-300 text-gray-700 rounded font-bold hover:bg-gray-400">Cobrança Recorrente</button>
-                <button onclick="switchTab('history')" id="btnTabHistory" class="px-4 py-2 bg-gray-300 text-gray-700 rounded font-bold hover:bg-gray-400">Histórico (Inativos)</button>
-            </div>
-            
-            <div class="flex w-full md:w-auto space-x-2 flex-wrap gap-2">
-                <div class="relative w-full md:w-64">
-                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
-                    <input type="text" id="searchInput" onkeyup="debounceSearch()" placeholder="Busca global em tudo..." class="w-full border pl-10 p-2 rounded shadow-sm focus:outline-none focus:border-blue-500">
-                </div>
-                
-                <button onclick="openImportModal()" class="bg-purple-600 text-white px-4 py-2 rounded font-bold shadow hover:bg-purple-700 whitespace-nowrap">
-                    <i class="fas fa-file-import"></i> Importar
-                </button>
+    <!-- Tela 2: Desafio Ativo -->
+    <section id="screen-game" class="hidden space-y-5">
+      <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-2">
+        <span id="clue-label" class="text-xs font-semibold uppercase tracking-wider text-amber-400">Desafio 1</span>
+        <p id="clue-text" class="text-slate-100 text-base leading-relaxed"></p>
+      </div>
 
-                <button onclick="openNewModal()" class="bg-green-600 text-white px-4 py-2 rounded font-bold shadow hover:bg-green-700 whitespace-nowrap">
-                    <i class="fas fa-plus"></i> Novo Cliente
-                </button>
-            </div>
+      <!-- Botão para liberar área da foto -->
+      <button id="btn-completed"
+        class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition cursor-pointer">
+        Desafio cumprido! Anexar foto
+      </button>
+
+      <!-- Área da Foto (abre só depois de cumprir o desafio) -->
+      <div id="photo-section" class="hidden space-y-4 border-t border-slate-800 pt-4">
+        <label class="block text-sm text-slate-300 font-medium">
+          Tire uma foto ou anexe da galeria para liberar a próxima pista:
+        </label>
+
+        <input id="photo-input" type="file" accept="image/*" capture="environment" class="hidden" />
+        <button id="btn-open-camera"
+          class="w-full border-2 border-dashed border-slate-600 hover:border-amber-400 text-slate-300 hover:text-amber-300 py-4 rounded-xl text-sm font-medium transition cursor-pointer">
+          📷 Abrir Câmera / Escolher Foto
+        </button>
+
+        <!-- Preview -->
+        <div id="preview-wrapper" class="hidden space-y-2">
+          <img id="photo-preview" src="" alt="Pré-visualização" class="w-full max-h-64 object-cover rounded-xl border border-slate-700" />
+          <p id="photo-info" class="text-xs text-slate-400 text-center"></p>
         </div>
 
-        <!-- Painéis -->
-        <div id="activePanel" class="container mx-auto p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        <div id="recurringPanel" class="hidden container mx-auto p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        <div id="historyPanel" class="hidden container mx-auto p-4">
-            <div class="bg-white rounded shadow p-4">
-                <h2 class="text-xl font-bold mb-4">Negociações Concluídas e Não Atendidas</h2>
-                <div id="historyList" class="space-y-2"></div>
-            </div>
-        </div>
-    </div>
+        <button id="btn-submit-photo" disabled
+          class="w-full bg-amber-400 disabled:bg-slate-700 disabled:text-slate-500 hover:bg-amber-300 text-slate-950 font-bold py-3 rounded-xl transition cursor-pointer">
+          Enviar foto e liberar próxima pista
+        </button>
+      </div>
 
-    <!-- MODAL: Importar Planilha CSV -->
-    <div id="importModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center z-50">
-        <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
-            <div class="flex items-center justify-center h-12 w-12 rounded-full bg-purple-100 mb-4 mx-auto">
-                <i class="fas fa-file-excel text-2xl text-purple-600"></i>
-            </div>
-            <h2 class="text-xl font-bold text-center mb-2">Importar Devedores</h2>
-            <p class="text-sm text-gray-600 text-center mb-4">Faça o upload de uma planilha para cadastrar vários clientes de uma vez.</p>
-            
-            <div class="bg-purple-50 p-3 rounded border border-purple-200 mb-4 text-center">
-                <p class="text-xs font-bold text-purple-800 mb-2">1. Baixe o modelo e preencha no Excel:</p>
-                <button onclick="downloadCSVTemplate()" class="bg-purple-600 text-white px-3 py-1.5 rounded text-xs hover:bg-purple-700 shadow"><i class="fas fa-download"></i> Baixar Planilha Modelo</button>
-                <p class="text-[10px] text-gray-500 mt-2">* Salve o arquivo como CSV (Separado por vírgulas) no Excel.</p>
-            </div>
+      <p id="feedback-msg" class="text-xs text-center text-amber-300 hidden"></p>
+    </section>
 
-            <div class="mb-4 text-center">
-                <p class="text-xs font-bold text-gray-800 mb-2">2. Selecione a planilha preenchida (CSV):</p>
-                <input type="file" id="csvFileInput" accept=".csv" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
-            </div>
+    <!-- Tela 3: Final -->
+    <section id="screen-end" class="hidden text-center space-y-5 py-2">
+      <div class="text-5xl">🏆</div>
+      <h2 class="text-xl font-bold text-emerald-400">Parabéns! Caça concluída!</h2>
+      <p class="text-sm text-slate-300">
+        Todos os desafios foram cumpridos e registrados.
+      </p>
 
-            <div class="mt-6 flex justify-end gap-3">
-                <button onclick="closeModal('importModal')" class="bg-gray-300 text-gray-800 px-4 py-2 rounded font-bold hover:bg-gray-400">Cancelar</button>
-                <button onclick="processCSVImport()" class="bg-green-600 text-white px-4 py-2 rounded font-bold hover:bg-green-700 shadow">Processar Importação</button>
-            </div>
-        </div>
-    </div>
+      <div id="gallery" class="grid grid-cols-2 gap-3 text-left"></div>
 
-    <!-- MODAL: Nova Negociação Manual -->
-    <div id="newNegotiationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
-        <div class="bg-white rounded-lg p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
-            <h2 class="text-xl font-bold mb-4"><i class="fas fa-user-plus text-green-600"></i> Iniciar Novo Cadastro</h2>
+      <button id="btn-restart"
+        class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer">
+        Recomeçar
+      </button>
+    </section>
 
-            <div id="stepFillData" class="space-y-3">
-                <div class="grid grid-cols-2 gap-2 relative">
-                    <div class="col-span-2 relative">
-                        <label class="block text-sm font-bold">1. Nome do Cliente</label>
-                        <input type="text" id="newClientName" oninput="debounceNameInput(this.value)" class="w-full border p-2 rounded" placeholder="Nome completo" autocomplete="off">
-                        <div id="nameSuggestions" class="absolute left-0 right-0 bg-white border rounded shadow-lg mt-1 max-h-40 overflow-y-auto hidden z-20"></div>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold">2. CPF (11 dígitos)</label>
-                        <input type="text" id="newCpf" class="w-full border p-2 rounded" placeholder="000.000.000-00" maxlength="14">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold">3. Telefone (DDD + Números)</label>
-                        <input type="text" id="newTel" class="w-full border p-2 rounded" placeholder="(00) 00000-0000" maxlength="15">
-                    </div>
-                    <div class="col-span-2">
-                        <label class="block text-sm font-bold">4. E-mail</label>
-                        <input type="email" id="newEmail" class="w-full border p-2 rounded" placeholder="cliente@email.com">
-                    </div>
-                </div>
-                <hr class="my-2">
-                <div>
-                    <label class="block text-xs font-bold">Permitir que outro atendente assuma?</label>
-                    <select id="newAllowTakeover" class="w-full border p-1.5 rounded text-xs">
-                        <option value="Sim">Sim</option>
-                        <option value="Não">Não</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold">Observação Inicial (Opcional)</label>
-                    <textarea id="newObservation" class="w-full border p-1.5 rounded text-xs" rows="2" placeholder="Digite aqui se houver..."></textarea>
-                </div>
+  </main>
 
-                <div class="mt-6 flex justify-end space-x-3">
-                    <button onclick="closeModal('newNegotiationModal')" class="bg-gray-400 text-white px-4 py-2 rounded text-sm font-bold">Cancelar</button>
-                    <button onclick="createNegotiation()" class="bg-green-600 text-white px-4 py-2 rounded font-bold text-sm hover:bg-green-700 shadow flex items-center gap-2">
-                        <i class="fas fa-play"></i> Salvar e Abrir Negociação
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
-    <!-- MODAL: Detalhes e Ações da Negociação -->
-    <div id="detailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
-        <div class="bg-white rounded-lg p-6 w-full max-w-6xl shadow-xl flex gap-4 h-[94vh]">
+    // =========================================================================
+    // 1. CONFIGURAÇÃO DO FIREBASE (substitua pelos dados do seu projeto)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "SUA_API_KEY",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      projectId: "SEU_PROJETO",
+      storageBucket: "SEU_PROJETO.appspot.com",
+      messagingSenderId: "SEU_SENDER_ID",
+      appId: "SEU_APP_ID"
+    };
 
-            <!-- Coluna Esquerda: Ações, Formulários, Proposta e Calculadora -->
-            <div class="w-1/2 border-r pr-4 overflow-y-auto space-y-4">
-                <div class="flex justify-between items-start mb-1">
-                    <h2 class="text-xl font-bold" id="detailClientName">Nome do Cliente</h2>
-                    <button onclick="toggleEditClient()" class="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded hover:bg-gray-300 transition" title="Editar dados cadastrais">
-                        <i class="fas fa-edit"></i> Editar Dados
-                    </button>
-                </div>
-                <div class="text-xs text-gray-500 mb-2">
-                    CPF: <span id="detailCpf"></span> | Tel: <span id="detailTel"></span><br>
-                    Email: <span id="detailEmail"></span>
-                </div>
+    // Detecta se as chaves foram preenchidas; se não, roda em modo local de teste
+    const firebaseAtivo = !firebaseConfig.apiKey.includes("SUA_API_KEY");
+    let db = null;
+    let storage = null;
 
-                <!-- Formulário de Edição de Dados do Cliente -->
-                <div id="editClientBox" class="hidden bg-blue-50 p-3 rounded border border-blue-200 mb-3 space-y-2">
-                    <h3 class="text-xs font-bold text-blue-800"><i class="fas fa-id-card"></i> Editar Cadastro do Devedor</h3>
-                    <div>
-                        <label class="block text-[10px] font-bold">Nome:</label>
-                        <input type="text" id="editClientName" class="w-full border p-1 rounded text-xs bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold">CPF:</label>
-                        <input type="text" id="editClientCpf" class="w-full border p-1 rounded text-xs bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold">Telefone:</label>
-                        <input type="text" id="editClientTel" class="w-full border p-1 rounded text-xs bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold">E-mail:</label>
-                        <input type="email" id="editClientEmail" class="w-full border p-1 rounded text-xs bg-white">
-                    </div>
-                    <div class="flex gap-2 pt-1">
-                        <button onclick="saveClientEdits()" class="bg-blue-600 text-white text-xs px-3 py-1 rounded font-bold hover:bg-blue-700">Salvar Alterações</button>
-                        <button onclick="toggleEditClient()" class="bg-gray-300 text-gray-700 text-xs px-2 py-1 rounded">Cancelar</button>
-                    </div>
-                </div>
+    if (firebaseAtivo) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      storage = getStorage(app);
+    }
 
-                <div class="text-sm bg-gray-100 p-2 rounded">
-                    Resp: <span id="detailResponsible" class="font-bold"></span> | Status: <span id="detailStatusBadge" class="font-bold text-blue-700"></span><br>
-                    Falhas de contato: <span id="detailFailedAttempts" class="font-bold text-red-600"></span>
-                </div>
+    // =========================================================================
+    // 2. LISTA DE DESAFIOS (edite os textos como quiser)
+    // =========================================================================
+    const DESAFIOS = [
+      {
+        titulo: "Desafio 1",
+        texto: "Vá até onde a água sempre corre gelada e tudo o que é fresco se guarda. Tire uma foto lá dentro ou em frente a esse lugar."
+      },
+      {
+        titulo: "Desafio 2",
+        texto: "Encontre o lugar da casa onde você vê o próprio reflexo todas as manhãs. Tire uma foto do objeto que fica logo abaixo ou ao lado."
+      },
+      {
+        titulo: "Desafio 3",
+        texto: "Missão final! Procure o local onde ficam guardados os cobertores e travesseiros extras. Tire uma foto do tesouro encontrado!"
+      }
+    ];
 
-                <!-- 1. CAIXA DE WHATSAPP -->
-                <div class="bg-green-50 p-3 rounded border border-green-200">
-                    <label class="block text-xs font-bold text-green-800 mb-1"><i class="fab fa-whatsapp"></i> Caixa de Envio para o WhatsApp</label>
-                    <textarea id="whatsappMessageInput" class="w-full border p-1.5 rounded text-sm mb-2 bg-white" rows="4" placeholder="O termo gerado ou sua saudação aparecerá aqui..."></textarea>
-                    <button onclick="sendWhatsApp()" class="w-full bg-green-600 text-white font-bold p-2 rounded text-sm shadow hover:bg-green-700 transition flex items-center justify-center gap-2">
-                        <i class="fab fa-whatsapp text-lg"></i> Abrir WhatsApp com Mensagem
-                    </button>
-                </div>
+    // =========================================================================
+    // 3. ESTADO E ELEMENTOS DA TELA
+    // =========================================================================
+    const STORAGE_KEY = "caca_tesouro_estado_v1";
+    let estado = carregarEstado();
+    let fotoBase64Atual = null;
 
-                <!-- 2. ACTION FORMS (Status e Salvar) -->
-                <div id="actionForms" class="space-y-3">
-                    <div class="bg-gray-50 p-3 rounded border">
-                        <label class="block text-xs font-bold mb-1">Mudar Status (Obrigatório definir futuro se ativo/recorrente)</label>
-                        <select id="actionStatus" onchange="toggleReturnDate('actionStatus', 'actionReturnDateDiv')" class="w-full border p-1.5 rounded mb-2 text-sm">
-                            <option value="Retornar Dia">Retornar Dia</option>
-                            <option value="Aguardando aceite">Aguardando aceite</option>
-                            <option value="Ligar Novamente">Ligar Novamente</option>
-                            <option value="Cobrança Recorrente">Cobrança Recorrente (Mês a Mês)</option>
-                            <option value="Não Atendido">Não Atendido (Arquivar no Histórico)</option>
-                            <option value="Acordo Aceito / Concluído">Acordo Aceito / Concluído</option>
-                        </select>
-                        <div id="actionReturnDateDiv" class="mt-2">
-                            <label class="block text-[10px] font-bold">Data e Hora para Retorno / Próximo Boleto:</label>
-                            <div class="grid grid-cols-2 gap-1">
-                                <input type="date" id="actionReturnDate" class="w-full border p-1 rounded text-sm">
-                                <input type="time" id="actionReturnTime" class="w-full border p-1 rounded text-sm">
-                            </div>
-                        </div>
-                    </div>
+    const elStatus = document.getElementById("status-badge");
+    const elProgressContainer = document.getElementById("progress-container");
+    const elProgressText = document.getElementById("progress-text");
+    const elProgressPercent = document.getElementById("progress-percent");
+    const elProgressBar = document.getElementById("progress-bar");
 
-                    <div class="bg-red-50 p-2.5 rounded border border-red-200 flex items-center justify-between">
-                        <div>
-                            <span class="text-xs font-bold text-red-700 block"><i class="fas fa-phone-slash"></i> Registrar Não Atendimento</span>
-                            <span class="text-[10px] text-gray-600">Incrementa +1 falha no contador</span>
-                        </div>
-                        <input type="checkbox" id="checkMissedCall" class="w-4 h-4 text-red-600 rounded cursor-pointer">
-                    </div>
+    const screenStart = document.getElementById("screen-start");
+    const screenGame = document.getElementById("screen-game");
+    const screenEnd = document.getElementById("screen-end");
 
-                    <div class="bg-gray-50 p-3 rounded border">
-                        <label class="block text-xs font-bold mb-1">Adicionar / Editar Observação</label>
-                        <textarea id="actionObservation" class="w-full border p-1.5 rounded text-sm" rows="2" placeholder="Digite se houver..."></textarea>
-                    </div>
+    const inputPlayer = document.getElementById("player-name");
+    const btnStart = document.getElementById("btn-start");
+    const clueLabel = document.getElementById("clue-label");
+    const clueText = document.getElementById("clue-text");
+    const btnCompleted = document.getElementById("btn-completed");
+    const photoSection = document.getElementById("photo-section");
+    const photoInput = document.getElementById("photo-input");
+    const btnOpenCamera = document.getElementById("btn-open-camera");
+    const previewWrapper = document.getElementById("preview-wrapper");
+    const photoPreview = document.getElementById("photo-preview");
+    const photoInfo = document.getElementById("photo-info");
+    const btnSubmitPhoto = document.getElementById("btn-submit-photo");
+    const feedbackMsg = document.getElementById("feedback-msg");
+    const gallery = document.getElementById("gallery");
+    const btnRestart = document.getElementById("btn-restart");
 
-                    <button onclick="saveUnifiedUpdates()" class="w-full bg-blue-600 text-white font-bold p-2.5 rounded shadow hover:bg-blue-700 transition">
-                        <i class="fas fa-save"></i> Salvar e Definir Próximo Contato
-                    </button>
-                </div>
+    function carregarEstado() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_KEY);
+        if (salvo) return JSON.parse(salvo);
+      } catch (e) {}
+      return { iniciado: false, indice: 0, jogador: "Equipe", fotos: [] };
+    }
 
-                <!-- 3. MÓDULO DE PROPOSTA DE ACORDO -->
-                <div class="bg-blue-50 p-3 rounded border border-blue-200 space-y-3 mt-6">
-                    <h3 class="text-xs font-bold text-blue-900"><i class="fas fa-file-contract"></i> Termo de Proposta de Acordo</h3>
+    function salvarEstado() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+      } catch (e) {}
+    }
 
-                    <div class="flex gap-4 text-xs font-bold bg-white p-2 rounded border">
-                        <label class="flex items-center gap-1 cursor-pointer">
-                            <input type="radio" name="agreementType" value="Reparcelamento" checked onchange="generateTermoAcordo()"> Reparcelamento
-                        </label>
-                        <label class="flex items-center gap-1 cursor-pointer">
-                            <input type="radio" name="agreementType" value="Parcela Integral" onchange="generateTermoAcordo()"> Parcela Integral
-                        </label>
-                    </div>
+    function atualizarStatusBadge() {
+      elStatus.textContent = firebaseAtivo
+        ? "Conectado ao Firebase"
+        : "Modo local (configure o Firebase para salvar na nuvem)";
+    }
 
-                    <div class="grid grid-cols-2 gap-2 text-xs bg-white p-2 rounded border">
-                        <div>
-                            <label class="block font-bold text-[10px]">Parcelas em Atraso:</label>
-                            <input type="text" id="propAtrasadoQtd" oninput="generateTermoAcordo()" class="w-full border p-1 rounded text-xs" placeholder="Ex: 2 parcelas (R$ 300,00)">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-[10px]">Parcelas a Vencer (Futuras):</label>
-                            <input type="text" id="propFuturoQtd" oninput="generateTermoAcordo()" class="w-full border p-1 rounded text-xs" placeholder="Ex: 3 parcelas (R$ 450,00)">
-                        </div>
-                    </div>
+    function renderizar() {
+      atualizarStatusBadge();
+      screenStart.classList.add("hidden");
+      screenGame.classList.add("hidden");
+      screenEnd.classList.add("hidden");
+      elProgressContainer.classList.add("hidden");
 
-                    <div class="grid grid-cols-2 gap-2 text-xs bg-white p-2 rounded border">
-                        <div>
-                            <label class="block font-bold text-[10px]">Novo Nº de Parcelas:</label>
-                            <input type="number" id="propNovoQtd" oninput="generateTermoAcordo()" class="w-full border p-1 rounded text-xs" placeholder="Ex: 4">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-[10px]">Valor da Nova Parcela (R$):</label>
-                            <input type="text" id="propNovoValor" oninput="generateTermoAcordo()" class="w-full border p-1 rounded text-xs" placeholder="Ex: 120,00">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-[10px]">Vencimento Base / Inicial:</label>
-                            <input type="date" id="propVencimento" onchange="generateTermoAcordo()" class="w-full border p-1 rounded text-xs">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-[10px]">Desconto Aplicado:</label>
-                            <input type="text" id="propDesconto" oninput="generateTermoAcordo()" class="w-full border p-1 rounded text-xs" placeholder="Ex: R$ 50,00 ou 10%">
-                        </div>
-                        <div class="col-span-2">
-                            <label class="block font-bold text-[10px]">Renegociar Valor Futuro?</label>
-                            <select id="propRenegociarFuturo" onchange="generateTermoAcordo()" class="w-full border p-1 rounded text-xs bg-white">
-                                <option value="Não">Não</option>
-                                <option value="Sim">Sim</option>
-                            </select>
-                        </div>
-                    </div>
+      if (!estado.iniciado) {
+        screenStart.classList.remove("hidden");
+        return;
+      }
 
-                    <div>
-                        <label class="block text-xs font-bold text-blue-900 mb-1">Prévia do Termo de Acordo:</label>
-                        <textarea id="propTermText" class="w-full border p-2 rounded text-xs bg-white font-mono" rows="8" readonly></textarea>
-                        <button onclick="document.getElementById('whatsappMessageInput').value = document.getElementById('propTermText').value" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold p-2 rounded text-xs mt-2 transition flex items-center justify-center gap-2 shadow">
-                            <i class="fas fa-arrow-up"></i> Enviar este Termo para a Caixa do WhatsApp acima
-                        </button>
-                    </div>
-                </div>
+      if (estado.indice >= DESAFIOS.length) {
+        screenEnd.classList.remove("hidden");
+        elProgressContainer.classList.remove("hidden");
+        elProgressText.textContent = `Concluído (${DESAFIOS.length}/${DESAFIOS.length})`;
+        elProgressPercent.textContent = "100%";
+        elProgressBar.style.width = "100%";
+        renderizarGaleria();
+        return;
+      }
 
-                <!-- 4. CALCULADORA INTEGRADA NA FICHA -->
-                <div class="bg-indigo-50 p-3 rounded border border-indigo-200 mt-4">
-                    <h3 class="text-xs font-bold text-indigo-900 mb-2 flex items-center gap-1">
-                        <i class="fas fa-calculator"></i> Calculadora de Negociação
-                    </h3>
+      const desafio = DESAFIOS[estado.indice];
+      const pct = Math.round((estado.indice / DESAFIOS.length) * 100);
 
-                    <div class="bg-white p-2 rounded border mb-2 text-xs">
-                        <span class="font-bold text-blue-800 block mb-1">Bloco 1: Atrasados & Desconto</span>
-                        <div class="grid grid-cols-2 gap-1 mb-1">
-                            <div>
-                                <label class="block text-[10px] font-semibold">Atrasado Total (R$)</label>
-                                <input type="number" id="calcAtrasadoTotal" step="0.01" oninput="calculateBloco1()" class="w-full border p-1 rounded text-xs" placeholder="0.00">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-semibold">Desconto (%)</label>
-                                <input type="number" id="calcDescontoPercent" step="0.01" oninput="calculateBloco1()" class="w-full border p-1 rounded text-xs" placeholder="0.00">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-1">
-                            <div>
-                                <label class="block text-[10px] font-semibold">Val. Desconto:</label>
-                                <input type="text" id="calcValorDesconto" readonly class="w-full border p-1 rounded text-xs bg-gray-100 font-bold text-red-600" placeholder="0.00">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-semibold">Val. c/ Desconto:</label>
-                                <input type="text" id="calcValorComDesconto" readonly class="w-full border p-1 rounded text-xs bg-gray-100 font-bold text-green-600" placeholder="0.00">
-                            </div>
-                        </div>
-                    </div>
+      screenGame.classList.remove("hidden");
+      elProgressContainer.classList.remove("hidden");
+      elProgressText.textContent = `Pista ${estado.indice + 1} de ${DESAFIOS.length}`;
+      elProgressPercent.textContent = `${pct}%`;
+      elProgressBar.style.width = `${pct}%`;
 
-                    <div class="bg-white p-2 rounded border mb-2 text-xs">
-                        <span class="font-bold text-blue-800 block mb-1">Bloco 2: Por Vencer</span>
-                        <div class="grid grid-cols-2 gap-1 mb-1">
-                            <div>
-                                <label class="block text-[10px] font-semibold">Nº Parcelas</label>
-                                <input type="number" id="calcNumParcelas" oninput="calculateBloco2()" class="w-full border p-1 rounded text-xs" placeholder="0">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-semibold">Val. Parcela (R$)</label>
-                                <input type="number" id="calcValorParcela" step="0.01" oninput="calculateBloco2()" class="w-full border p-1 rounded text-xs" placeholder="0.00">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-semibold">Total por Vencer:</label>
-                            <input type="text" id="calcTotalPorVencer" readonly class="w-full border p-1 rounded text-xs bg-gray-100 font-bold text-blue-600" placeholder="0.00">
-                        </div>
-                    </div>
+      clueLabel.textContent = desafio.titulo;
+      clueText.textContent = desafio.texto;
 
-                    <div class="bg-white p-2 rounded border text-xs">
-                        <span class="font-bold text-blue-800 block mb-1">Bloco 3: Interpolação Linear</span>
-                        <div class="grid grid-cols-4 gap-1 mb-1">
-                            <input type="number" id="calcVI" step="0.01" oninput="calculateInterpolation()" class="border p-1 rounded text-[10px]" placeholder="VI">
-                            <input type="number" id="calcPI" oninput="calculateInterpolation()" class="border p-1 rounded text-[10px]" placeholder="PI">
-                            <input type="number" id="calcVF" step="0.01" oninput="calculateInterpolation()" class="border p-1 rounded text-[10px]" placeholder="VF">
-                            <input type="number" id="calcPF" oninput="calculateInterpolation()" class="border p-1 rounded text-[10px]" placeholder="PF">
-                        </div>
-                        <div class="grid grid-cols-2 gap-1">
-                            <input type="number" id="calcPMed" oninput="calculateFromP()" class="border p-1 rounded text-xs" placeholder="Pmed (Parcela)">
-                            <input type="number" id="calcVMed" step="0.01" oninput="calculateFromV()" class="border p-1 rounded text-xs" placeholder="Vmed (Valor)">
-                        </div>
-                    </div>
-                </div>
+      btnCompleted.classList.remove("hidden");
+      photoSection.classList.add("hidden");
+      previewWrapper.classList.add("hidden");
+      feedbackMsg.classList.add("hidden");
+      btnSubmitPhoto.disabled = true;
+      btnSubmitPhoto.textContent = estado.indice === DESAFIOS.length - 1
+        ? "Enviar foto e finalizar"
+        : "Enviar foto e liberar próxima pista";
+      photoInput.value = "";
+      fotoBase64Atual = null;
+    }
 
-                <div id="resumeArea" class="hidden bg-yellow-50 p-4 rounded border border-yellow-200 mb-4 mt-2">
-                    <p class="text-sm text-yellow-800 font-bold mb-2"><i class="fas fa-exclamation-circle"></i> Negociação Inativa</p>
-                    <button onclick="executeResumeNegotiation()" class="w-full bg-yellow-600 text-white text-sm p-2 rounded font-bold hover:bg-yellow-700 shadow">Retomar Negociação</button>
-                </div>
+    function renderizarGaleria() {
+      gallery.innerHTML = "";
+      estado.fotos.forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "bg-slate-800 rounded-xl overflow-hidden border border-slate-700";
+        card.innerHTML = `
+          <img src="${item.url}" alt="Foto ${i + 1}" class="w-full h-28 object-cover" />
+          <div class="p-2 text-xs text-slate-300 font-medium">${item.titulo}</div>
+        `;
+        gallery.appendChild(card);
+      });
+    }
 
-                <div class="mt-6 space-y-2">
-                    <button onclick="exportCSV()" class="w-full bg-gray-800 text-white text-sm p-2 rounded hover:bg-gray-900"><i class="fas fa-file-csv"></i> Exportar Histórico</button>
-                    <button onclick="deleteCurrentNegotiation()" class="w-full bg-red-600 text-white text-sm p-2 rounded hover:bg-red-700 font-bold shadow transition"><i class="fas fa-trash-alt"></i> Excluir Registro Permanentemente</button>
-                    <button onclick="closeDetailsModal()" class="w-full bg-gray-300 text-gray-800 text-sm p-2 rounded hover:bg-gray-400">Fechar Janela</button>
-                </div>
-            </div>
-
-            <!-- Coluna Direita: Linha do Tempo -->
-            <div class="w-1/2 pl-4 flex flex-col h-full">
-                <h3 class="text-lg font-bold mb-2">Histórico (Linha do Tempo)</h3>
-                <div id="timelineContainer" class="flex-1 overflow-y-auto bg-gray-50 p-4 border rounded"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAIS CUSTOMIZADOS -->
-    <div id="customAlertModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center z-[100]">
-        <div class="bg-white rounded-xl p-8 w-full max-w-md shadow-2xl text-center transform transition-all">
-            <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-yellow-100 mb-4">
-                <i class="fas fa-exclamation-circle text-3xl text-yellow-600"></i>
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900 mb-3" id="customAlertTitle">Aviso</h3>
-            <p class="text-lg text-gray-700 mb-6 leading-relaxed" id="customAlertMessage">Mensagem do sistema aparecerá aqui.</p>
-            <button onclick="closeCustomAlert()" class="w-full px-6 py-3 bg-gray-800 text-white text-lg font-bold rounded hover:bg-gray-900 transition shadow">OK, Entendi</button>
-        </div>
-    </div>
-
-    <div id="customConfirmModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center z-[100]">
-        <div class="bg-white rounded-xl p-8 w-full max-w-md shadow-2xl text-center transform transition-all">
-            <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-4">
-                <i class="fas fa-exclamation-triangle text-3xl text-red-600"></i>
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900 mb-3" id="customConfirmTitle">Atenção</h3>
-            <p class="text-lg text-gray-700 mb-6 leading-relaxed whitespace-pre-line" id="customConfirmMessage">Mensagem da pergunta aqui.</p>
-
-            <div class="flex flex-col gap-3 justify-center mt-2">
-                <button id="customConfirmBtnConfirm" class="w-full px-6 py-3 bg-red-600 text-white text-lg font-bold rounded hover:bg-red-700 transition shadow">Sim, Confirmar Exclusão</button>
-                <button id="customConfirmBtnCancel" class="w-full px-6 py-3 bg-gray-200 text-gray-800 text-lg font-bold rounded hover:bg-gray-300 transition">Cancelar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Lógica e Conexão Firebase -->
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyC69ynCbWuJmE4JmstjPdpMSdWlSOU1hPM",
-            authDomain: "inadimplentes-a249d.firebaseapp.com",
-            databaseURL: "https://inadimplentes-a249d-default-rtdb.firebaseio.com",
-            projectId: "inadimplentes-a249d",
-            storageBucket: "inadimplentes-a249d.firebasestorage.app",
-            messagingSenderId: "731693993038",
-            appId: "1:731693993038:web:a522194af7d5f2af2e471f"
+    // Comprime a imagem para caber rápido no Storage / celular
+    function comprimirImagem(file, maxWidth = 1024, qualidade = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", qualidade));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
         };
-
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-
-        let dbRef = null;
-        let operatorsRef = null;
-        let operator = localStorage.getItem('crm_operator') || "";
-        let currentNegotiationId = null;
-        let db = []; 
-        let operatorsList = [];
-
-        let searchTimeout = null;
-        let nameSuggestionTimeout = null;
-        let isModalOpen = false;
-        let currentTab = 'active';
-
-        setInterval(() => {
-            if(document.getElementById('appScreen').style.display !== 'none' && !isModalOpen) {
-                renderPanels();
-            }
-        }, 30000);
-
-        function formatDateBR(dateStr) {
-            if (!dateStr) return "";
-            const parts = dateStr.split('-');
-            if (parts.length === 3) {
-                return `${parts[2]}/${parts[1]}/${parts[0]}`;
-            }
-            return dateStr;
-        }
-
-        function calculateBloco1() {
-            const total = parseFloat(document.getElementById('calcAtrasadoTotal').value) || 0;
-            const desc = parseFloat(document.getElementById('calcDescontoPercent').value) || 0;
-            const valDesconto = total * (desc / 100);
-            const valComDesconto = total - valDesconto;
-            document.getElementById('calcValorDesconto').value = valDesconto.toFixed(2);
-            document.getElementById('calcValorComDesconto').value = valComDesconto.toFixed(2);
-        }
-
-        function calculateBloco2() {
-            const parcelas = parseFloat(document.getElementById('calcNumParcelas').value) || 0;
-            const valor = parseFloat(document.getElementById('calcValorParcela').value) || 0;
-            const total = parcelas * valor;
-            document.getElementById('calcTotalPorVencer').value = total.toFixed(2);
-        }
-
-        let isCalculatingInterpolation = false;
-        function calculateFromP() {
-            if (isCalculatingInterpolation) return;
-            isCalculatingInterpolation = true;
-            const VI = parseFloat(document.getElementById('calcVI').value);
-            const PI = parseFloat(document.getElementById('calcPI').value);
-            const VF = parseFloat(document.getElementById('calcVF').value);
-            const PF = parseFloat(document.getElementById('calcPF').value);
-            const Pmed = parseFloat(document.getElementById('calcPMed').value);
-            if (!isNaN(VI) && !isNaN(PI) && !isNaN(VF) && !isNaN(PF) && !isNaN(Pmed) && (PF !== PI)) {
-                const Vmed = VI + (VF - VI) * ((Pmed - PI) / (PF - PI));
-                document.getElementById('calcVMed').value = Vmed.toFixed(2);
-            } else {
-                document.getElementById('calcVMed').value = '';
-            }
-            isCalculatingInterpolation = false;
-        }
-
-        function calculateFromV() {
-            if (isCalculatingInterpolation) return;
-            isCalculatingInterpolation = true;
-            const VI = parseFloat(document.getElementById('calcVI').value);
-            const PI = parseFloat(document.getElementById('calcPI').value);
-            const VF = parseFloat(document.getElementById('calcVF').value);
-            const PF = parseFloat(document.getElementById('calcPF').value);
-            const Vmed = parseFloat(document.getElementById('calcVMed').value);
-            if (!isNaN(VI) && !isNaN(PI) && !isNaN(VF) && !isNaN(PF) && !isNaN(Vmed) && (VF !== VI)) {
-                const Pmed = PI + (PF - PI) * ((Vmed - VI) / (VF - VI));
-                document.getElementById('calcPMed').value = Pmed.toFixed(2);
-            } else {
-                document.getElementById('calcPMed').value = '';
-            }
-            isCalculatingInterpolation = false;
-        }
-
-        function calculateInterpolation() {
-            if (document.getElementById('calcPMed').value !== '') calculateFromP();
-        }
-
-        function generateTermoAcordo(isLoad = false) {
-            const clientName = document.getElementById('detailClientName').innerText || "Cliente";
-
-            let tipoAcordo = "Reparcelamento";
-            const radios = document.getElementsByName('agreementType');
-            for (let r of radios) {
-                if (r.checked) tipoAcordo = r.value;
-            }
-
-            const atrasado = document.getElementById('propAtrasadoQtd').value || "Não informado";
-            const futuro = document.getElementById('propFuturoQtd').value || "Não informado";
-            const novoQtd = document.getElementById('propNovoQtd').value || "0";
-            const novoValor = document.getElementById('propNovoValor').value || "0.00";
-            const vencimento = formatDateBR(document.getElementById('propVencimento').value) || "A combinar";
-            const desconto = document.getElementById('propDesconto').value || "Nenhum";
-            const renegociarFuturo = document.getElementById('propRenegociarFuturo').value;
-
-            const termo = `*PROPOSTA DE ACORDO - ESCOLA INSTRUCTIVA*\n\n` +
-                          `Olá, *${clientName}*. Abaixo estão as condições propostas para a regularização do seu plano:\n\n` +
-                          `1. *RESUMO DA PENDÊNCIA:*\n` +
-                          `• Parcelas em Atraso: ${atrasado}\n` +
-                          `• Parcelas a Vencer: ${futuro}\n\n` +
-                          `2. *NOVAS CONDIÇÕES (${tipoAcordo.toUpperCase()}):*\n` +
-                          `• Novo Parcelamento: ${novoQtd}x\n` +
-                          `• Valor da Parcela: R$ ${novoValor}\n` +
-                          `• Vencimento Inicial: ${vencimento}\n` +
-                          `• Desconto Aplicado: ${desconto}\n` +
-                          `• Valores Futuros Renegociados: ${renegociarFuturo}\n\n` +
-                          `*COMO CONFIRMAR:*\n` +
-                          `Para validar e oficializar este acordo, por favor, responda esta mensagem digitando a frase:\n` +
-                          `*"EU ACEITO"*\n\n` +
-                          `Atenciosamente,\n*Escola Instructiva*`;
-
-            document.getElementById('propTermText').value = termo;
-
-            if (!isLoad) {
-                document.getElementById('whatsappMessageInput').value = termo;
-            }
-        }
-
-        function showCustomAlert(title, message) {
-            document.getElementById('customAlertTitle').innerText = title;
-            document.getElementById('customAlertMessage').innerText = message;
-            document.getElementById('customAlertModal').style.display = 'flex';
-        }
-
-        function closeCustomAlert() {
-            document.getElementById('customAlertModal').style.display = 'none';
-        }
-
-        function showCustomConfirm(title, message, onConfirm) {
-            document.getElementById('customConfirmTitle').innerText = title;
-            document.getElementById('customConfirmMessage').innerText = message;
-            
-            const btnConfirm = document.getElementById('customConfirmBtnConfirm');
-            const btnCancel = document.getElementById('customConfirmBtnCancel');
-
-            const newBtnConfirm = btnConfirm.cloneNode(true);
-            const newBtnCancel = btnCancel.cloneNode(true);
-            btnConfirm.parentNode.replaceChild(newBtnConfirm, btnConfirm);
-            btnCancel.parentNode.replaceChild(newBtnCancel, btnCancel);
-
-            newBtnConfirm.onclick = function() {
-                document.getElementById('customConfirmModal').style.display = 'none';
-                onConfirm();
-            };
-            
-            newBtnCancel.onclick = function() {
-                document.getElementById('customConfirmModal').style.display = 'none';
-            };
-
-            document.getElementById('customConfirmModal').style.display = 'flex';
-        }
-
-        window.onload = function() { startDatabase(); };
-
-        function startDatabase() {
-            operatorsRef = database.ref('crm_operators');
-            operatorsRef.on('value', (snapshot) => {
-                const data = snapshot.val();
-                operatorsList = data ? data : [];
-                updateOperatorDropdown();
-                if (operator && operatorsList.includes(operator)) {
-                    startApp(operator);
-                } else {
-                    document.getElementById('loginScreen').style.display = 'flex';
-                }
-            });
-        }
-
-        function updateOperatorDropdown() {
-            const selectLogin = document.getElementById('operatorSelect');
-            let optionsHTML = '<option value="">Selecione...</option>';
-            operatorsList.forEach(op => { optionsHTML += `<option value="${op}">${op}</option>`; });
-            selectLogin.innerHTML = optionsHTML;
-            if (operator) selectLogin.value = operator;
-        }
-
-        function showNewOperatorInput() {
-            document.getElementById('operatorSelectContainer').style.display = 'none';
-            document.getElementById('operatorNewContainer').style.display = 'block';
-            document.getElementById('operatorSelect').value = "";
-        }
-
-        function hideNewOperatorInput() {
-            document.getElementById('operatorNewContainer').style.display = 'none';
-            document.getElementById('operatorSelectContainer').style.display = 'block';
-            document.getElementById('newOperatorNameInput').value = "";
-        }
-
-        function login() {
-            let name = "";
-            const selectVal = document.getElementById('operatorSelect').value.trim();
-            const inputVal = document.getElementById('newOperatorNameInput').value.trim();
-            if (inputVal) {
-                name = inputVal;
-                if (!operatorsList.includes(name)) {
-                    operatorsList.push(name);
-                    operatorsRef.set(operatorsList);
-                }
-            } else if (selectVal) { name = selectVal; }
-            if (!name) { showCustomAlert("Identificação Necessária", "Selecione ou digite o nome do operador para entrar!"); return; }
-            localStorage.setItem('crm_operator', name);
-            startApp(name);
-        }
-
-        function logout() {
-            localStorage.removeItem('crm_operator');
-            location.reload();
-        }
-
-        function startApp(name) {
-            operator = name;
-            document.getElementById('loginScreen').style.display = 'none';
-            document.getElementById('appScreen').style.display = 'block';
-            document.getElementById('operatorNameDisplay').innerText = operator;
-            dbRef = database.ref('crm_data');
-
-            dbRef.on('value', (snapshot) => {
-                const data = snapshot.val();
-                db = data ? data : []; 
-
-                if(!isModalOpen) {
-                    renderPanels();
-                }
-
-                if (currentNegotiationId && isModalOpen) {
-                    const neg = db.find(n => n.id === currentNegotiationId);
-                    if (neg) {
-                        renderTimeline(neg);
-                        document.getElementById('detailStatusBadge').innerText = neg.status;
-                        document.getElementById('detailFailedAttempts').innerText = neg.failedAttempts || 0;
-                    } else { closeModal('detailsModal'); }
-                }
-            });
-        }
-
-        function saveData() { 
-            if(dbRef) dbRef.set(db).catch(err => showCustomAlert("Erro de Conexão", "Erro ao salvar no banco de dados: " + err.message)); 
-        }
-
-        function getTimestamp() { return new Date().toLocaleString('pt-BR'); }
-        function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
-
-        function normalizeText(str) {
-            if (!str) return "";
-            return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-        }
-
-        function cleanNumbers(str) {
-            if (!str) return "";
-            return str.replace(/\D/g, "");
-        }
-
-        function validateCpf(cpf) { return cleanNumbers(cpf).length === 11; }
-
-        function openImportModal() { 
-            document.getElementById('csvFileInput').value = ""; 
-            isModalOpen = true; 
-            openModal('importModal'); 
-        }
-
-        function downloadCSVTemplate() {
-            const csv = "Nome,CPF,Telefone,Email\n";
-            const encodedUri = encodeURI("data:text/csv;charset=utf-8," + csv);
-            const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", "Modelo_Importacao_CRM.csv");
-            document.body.appendChild(link); link.click(); document.body.removeChild(link);
-        }
-
-        function processCSVImport() {
-            const fileInput = document.getElementById('csvFileInput');
-            if (!fileInput.files.length) { showCustomAlert("Atenção", "Selecione um arquivo CSV."); return; }
-            const file = fileInput.files[0];
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const text = e.target.result;
-                const rows = text.split('\n');
-                let added = 0, ignored = 0;
-                for(let i = 1; i < rows.length; i++) {
-                    const row = rows[i].trim();
-                    if(!row) continue;
-                    const cols = row.split(','); 
-                    if(cols.length < 1) continue; 
-                    const clientName = cols[0] ? cols[0].trim() : "";
-                    const cpf = cols[1] ? cleanNumbers(cols[1]) : "";
-                    const tel = cols[2] ? cleanNumbers(cols[2]) : "";
-                    const email = cols[3] ? cols[3].trim() : "";
-                    if (!clientName) { ignored++; continue; }
-                    const exists = db.find(n => {
-                        const dbCpf = cleanNumbers(n.cpf);
-                        const dbTel = cleanNumbers(n.tel);
-                        return (cpf && dbCpf && dbCpf === cpf) || (tel && dbTel && dbTel === tel);
-                    });
-                    if (exists) { ignored++; continue; }
-                    db.push({
-                        id: generateId(), clientName, cpf: cpf || "Não informado", tel: tel || "Não informado", email: email || "Não informado",
-                        responsible: "", status: "Importado / Novo", returnDate: "", returnTime: "", allowTakeover: "Sim", failedAttempts: 0,
-                        observations: [], proposals: [], createdAt: getTimestamp(),
-                        timeline: [{ date: getTimestamp(), operator: "Sistema Automático", action: "Importação em Lote", detail: "Ficha criada via importação CSV." }]
-                    });
-                    added++;
-                }
-                if (added > 0) saveData();
-                showCustomAlert("Importação Concluída!", `✅ ${added} novos clientes cadastrados.\n⚠️ ${ignored} linhas ignoradas.`);
-                closeModal('importModal');
-                switchTab('active');
-            };
-            reader.readAsText(file);
-        }
-
-        function toggleEditClient() {
-            const box = document.getElementById('editClientBox');
-            if (box.classList.contains('hidden')) {
-                const neg = db.find(n => n.id === currentNegotiationId);
-                document.getElementById('editClientName').value = neg.clientName || '';
-                document.getElementById('editClientCpf').value = neg.cpf === 'Não informado' ? '' : neg.cpf;
-                document.getElementById('editClientTel').value = neg.tel === 'Não informado' ? '' : neg.tel;
-                document.getElementById('editClientEmail').value = neg.email === 'Não informado' ? '' : neg.email;
-                box.classList.remove('hidden');
-            } else { box.classList.add('hidden'); }
-        }
-
-        function saveClientEdits() {
-            const neg = db.find(n => n.id === currentNegotiationId);
-            const newName = document.getElementById('editClientName').value.trim();
-            const newCpf = document.getElementById('editClientCpf').value.trim();
-            const newTel = document.getElementById('editClientTel').value.trim();
-            const newEmail = document.getElementById('editClientEmail').value.trim();
-            if (!newName) { showCustomAlert("Campo Obrigatório", "Nome obrigatório!"); return; }
-            if (newCpf && !validateCpf(newCpf)) { showCustomAlert("CPF Inválido", "CPF deve ter 11 dígitos."); return; }
-            neg.clientName = newName;
-            neg.cpf = newCpf || "Não informado";
-            neg.tel = newTel || "Não informado";
-            neg.email = newEmail || "Não informado";
-            neg.timeline.push({ date: getTimestamp(), operator: operator, action: "Edição de Dados", detail: `Atualizado por ${operator}` });
-            saveData();
-            toggleEditClient();
-
-            document.getElementById('detailClientName').innerText = neg.clientName;
-            document.getElementById('detailCpf').innerText = neg.cpf;
-            document.getElementById('detailTel').innerText = neg.tel;
-            document.getElementById('detailEmail').innerText = neg.email;
-
-            showCustomAlert("Sucesso", "Dados atualizados com sucesso!");
-        }
-
-        function sendWhatsApp() {
-            const neg = db.find(n => n.id === currentNegotiationId);
-            if (!neg || !neg.tel || neg.tel === "Não informado") {
-                showCustomAlert("Atenção", "Cliente sem telefone cadastrado.");
-                return;
-            }
-            let phoneClean = cleanNumbers(neg.tel);
-            if (!phoneClean.startsWith("55")) phoneClean = "55" + phoneClean;
-            const msgText = document.getElementById('whatsappMessageInput').value.trim();
-            window.open(`https://api.whatsapp.com/send?phone=${phoneClean}&text=${encodeURIComponent(msgText)}`, '_blank');
-        }
-
-        function debounceNameInput(val) {
-            clearTimeout(nameSuggestionTimeout);
-            nameSuggestionTimeout = setTimeout(() => { handleNameInput(val); }, 300);
-        }
-
-        function handleNameInput(val) {
-            const box = document.getElementById('nameSuggestions');
-            const cleanVal = normalizeText(val);
-            if (cleanVal.length < 2) { box.innerHTML = ''; box.style.display = 'none'; return; }
-            const matches = [...new Set(db.map(n => n.clientName))].filter(name => normalizeText(name).includes(cleanVal));
-            if (matches.length === 0) { box.innerHTML = ''; box.style.display = 'none'; return; }
-            let html = '';
-            matches.forEach(name => {
-                html += `<div onclick="selectSuggestedName('${name.replace(/'/g, "\\'")}')" class="p-2 hover:bg-blue-100 cursor-pointer text-sm border-b">${name}</div>`;
-            });
-            box.innerHTML = html;
-            box.style.display = 'block';
-        }
-
-        function selectSuggestedName(name) {
-            document.getElementById('newClientName').value = name;
-            document.getElementById('nameSuggestions').style.display = 'none';
-        }
-
-        function switchTab(tab, skipRender = false) {
-            currentTab = tab;
-            const searchTerm = normalizeText(document.getElementById('searchInput').value);
-
-            const btnActive = document.getElementById('btnTabActive');
-            const btnRecurring = document.getElementById('btnTabRecurring');
-            const btnHistory = document.getElementById('btnTabHistory');
-
-            btnActive.className = "px-4 py-2 bg-gray-300 text-gray-700 rounded font-bold hover:bg-gray-400";
-            btnRecurring.className = "px-4 py-2 bg-gray-300 text-gray-700 rounded font-bold hover:bg-gray-400";
-            btnHistory.className = "px-4 py-2 bg-gray-300 text-gray-700 rounded font-bold hover:bg-gray-400";
-
-            if(tab === 'active') {
-                btnActive.className = "px-4 py-2 bg-blue-600 text-white rounded font-bold";
-            } else if(tab === 'recurring') {
-                btnRecurring.className = "px-4 py-2 bg-blue-600 text-white rounded font-bold";
-            } else {
-                btnHistory.className = "px-4 py-2 bg-blue-600 text-white rounded font-bold";
-            }
-
-            if (!searchTerm) {
-                document.getElementById('activePanel').style.display = (tab === 'active') ? 'grid' : 'none';
-                document.getElementById('recurringPanel').style.display = (tab === 'recurring') ? 'grid' : 'none';
-                document.getElementById('historyPanel').style.display = (tab === 'history') ? 'block' : 'none';
-            }
-
-            if (!skipRender) renderPanels();
-        }
-
-        function debounceSearch() {
-            clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => { renderPanels(); }, 300);
-        }
-
-        function buildCardHtml(n) {
-            const now = new Date();
-            const canTakeover = n.allowTakeover === "Sim" || n.responsible === "";
-            const isMine = n.responsible === operator;
-            const isImportedUnassigned = (n.responsible === "" || n.status === "Importado / Novo");
-            const hasScheduledReturn = (n.returnDate && n.returnTime);
-            const isHistory = ["Concluído", "Acordo Aceito / Concluído", "Não Atendido", "Ligar Novamente"].includes(n.status);
-
-            let cardClass = "bg-white rounded-lg shadow border p-4 flex flex-col justify-between";
-            let alertBadge = "";
-            let isOverdue = false, isUrgent = false;
-
-            if (hasScheduledReturn && !isHistory) {
-                const diffMs = new Date(`${n.returnDate}T${n.returnTime}`) - now;
-                if (diffMs < 0) isOverdue = true;
-                else if (diffMs <= 20 * 60 * 1000) isUrgent = true;
-            }
-
-            if (isOverdue) {
-                cardClass = "bg-red-100 rounded-lg shadow-lg border-2 border-red-700 p-4 flex flex-col justify-between animate-pulse";
-                alertBadge = `<div class="mb-2"><span class="bg-red-700 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm"><i class="fas fa-exclamation-triangle"></i> 🚨 RETORNO VENCIDO!</span></div>`;
-            } else if (isUrgent) {
-                cardClass = "bg-orange-50 rounded-lg shadow-md border-l-4 border-l-orange-600 p-4 flex flex-col justify-between border-t border-r border-b border-orange-200";
-                alertBadge = `<div class="mb-2"><span class="animate-pulse bg-orange-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm"><i class="fas fa-bell"></i> ⏰ LIGAR EM MENOS DE 20 MIN</span></div>`;
-            } else if (isImportedUnassigned) {
-                cardClass = "bg-purple-50 rounded-lg shadow-md border-l-4 border-l-purple-600 p-4 flex flex-col justify-between border-t border-r border-b border-purple-200";
-                alertBadge = `<div class="mb-2"><span class="animate-pulse bg-purple-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm"><i class="fas fa-exclamation-triangle"></i> 🚨 NOVO - NUNCA CONTACTADO</span></div>`;
-            }
-
-            let btnLabel = isHistory ? "Abrir Ficha (Histórico)" : "Abrir Negociação";
-            let btnAcaoHTML = "";
-
-            if (isHistory || isMine) {
-                btnAcaoHTML = `<button onclick="openDetails('${n.id}')" class="w-full bg-blue-600 text-white py-2 rounded text-sm hover:bg-blue-700 shadow font-bold">${btnLabel}</button>`;
-            } else if (canTakeover) {
-                btnAcaoHTML = `<button onclick="takeover('${n.id}')" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded text-sm font-bold shadow">Assumir Contato</button>`;
-            } else {
-                btnAcaoHTML = `<button disabled class="w-full bg-gray-300 text-gray-500 py-2 rounded text-sm cursor-not-allowed">Restrito a ${n.responsible}</button>`;
-            }
-
-            let returnInfo = hasScheduledReturn ? `<div class="bg-white p-2 rounded border border-red-300 my-2 text-center shadow-inner"><p class="text-xs text-red-600 font-bold uppercase"><i class="fas fa-calendar-alt"></i> Próximo Retorno:</p><p class="text-base text-red-700 font-extrabold">${formatDateBR(n.returnDate)} às ${n.returnTime}</p></div>` : `<p class="text-xs text-blue-600 font-bold my-2"><i class="fas fa-clock"></i> Sem retorno agendado</p>`;
-
-            let lastObs = (n.observations && n.observations.length > 0) ? n.observations[n.observations.length - 1] : "Nenhuma obs.";
-
-            return `
-                <div class="${cardClass}">
-                    <div>
-                        ${alertBadge}
-                        <h3 class="font-bold text-lg leading-tight mb-1">${n.clientName}</h3>
-                        <div class="text-xs text-gray-600 mb-2 border-b pb-2">CPF: ${n.cpf || '-'} | Tel: ${n.tel || '-'}</div>
-                        <p class="text-xs mb-1"><strong>Status:</strong> <span class="text-blue-700 font-bold">${n.status}</span></p>
-                        <p class="text-xs mb-1"><strong>Resp:</strong> ${n.responsible || 'Aguardando'}</p>
-                        ${returnInfo}
-                        <div class="bg-gray-50 p-2 rounded text-[11px] text-gray-700 mt-2 border"><strong>Última Obs:</strong> ${lastObs}</div>
-                    </div>
-                    <div class="mt-4">${btnAcaoHTML}</div>
-                </div>
-            `;
-        }
-
-        function sortItems(list) {
-            return list.sort((a, b) => {
-                const hasReturnA = (a.returnDate && a.returnTime);
-                const hasReturnB = (b.returnDate && b.returnTime);
-                if (hasReturnA && !hasReturnB) return -1;
-                if (!hasReturnA && hasReturnB) return 1;
-                if (hasReturnA && hasReturnB) {
-                    return new Date(`${a.returnDate}T${a.returnTime || '00:00'}`) - new Date(`${b.returnDate}T${b.returnTime || '00:00'}`);
-                }
-                return 0;
-            });
-        }
-
-        function renderGlobalSearch(searchTerm) {
-            document.getElementById('activePanel').style.display = 'grid';
-            document.getElementById('recurringPanel').style.display = 'none';
-            document.getElementById('historyPanel').style.display = 'none';
-
-            const panel = document.getElementById('activePanel');
-            const searchClean = cleanNumbers(document.getElementById('searchInput').value);
-
-            const resultados = db.filter(n => {
-                const normName = normalizeText(n.clientName);
-                return normName.includes(searchTerm) || 
-                       (searchClean && cleanNumbers(n.cpf).includes(searchClean)) || 
-                       (searchClean && cleanNumbers(n.tel).includes(searchClean));
-            });
-
-            if (resultados.length === 0) {
-                panel.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">Nenhum cliente encontrado para "${document.getElementById('searchInput').value}".</p>`;
-                return;
-            }
-
-            let htmlContent = `<div class="col-span-full mb-2 bg-blue-100 text-blue-800 p-2 rounded border border-blue-200 font-bold text-sm text-center">Modo Busca Global: Encontrado(s) ${resultados.length} cliente(s) em todo o sistema.</div>`;
-
-            sortItems(resultados).forEach(n => { htmlContent += buildCardHtml(n); });
-
-            panel.innerHTML = htmlContent;
-        }
-
-        function renderPanels() {
-            const searchTerm = normalizeText(document.getElementById('searchInput').value);
-
-            if (searchTerm) {
-                renderGlobalSearch(searchTerm);
-            } else {
-                switchTab(currentTab, true);
-
-                if (currentTab === 'active') renderActive();
-                if (currentTab === 'recurring') renderRecurring();
-                if (currentTab === 'history') renderHistory();
-            }
-        }
-
-        function renderActive() {
-            const panel = document.getElementById('activePanel');
-            const ativas = db.filter(n => {
-                if (n.status === "Concluído" || n.status === "Acordo Aceito / Concluído" || n.status === "Não Atendido" || n.status === "Ligar Novamente" || n.status === "Cobrança Recorrente") return false;
-                return true;
-            });
-
-            sortItems(ativas);
-
-            if(ativas.length === 0) {
-                panel.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">Nenhum cliente ativo encontrado.</p>`;
-                return;
-            }
-
-            let htmlContent = "";
-            ativas.forEach(n => { htmlContent += buildCardHtml(n); });
-            panel.innerHTML = htmlContent;
-        }
-
-        function renderRecurring() {
-            const panel = document.getElementById('recurringPanel');
-            const recorrentes = db.filter(n => n.status === "Cobrança Recorrente");
-
-            sortItems(recorrentes);
-
-            if(recorrentes.length === 0) {
-                panel.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">Nenhum cliente em cobrança recorrente encontrado.</p>`;
-                return;
-            }
-
-            let htmlContent = "";
-            recorrentes.forEach(n => { htmlContent += buildCardHtml(n); });
-            panel.innerHTML = htmlContent;
-        }
-
-        function renderHistory() {
-            const list = document.getElementById('historyList');
-            const inativas = db.filter(n => {
-                if (n.status !== "Concluído" && n.status !== "Acordo Aceito / Concluído" && n.status !== "Não Atendido" && n.status !== "Ligar Novamente") return false;
-                return true;
-            });
-
-            if(inativas.length === 0) { list.innerHTML = `<p class="text-center text-gray-500 py-4">Nenhum cliente inativo encontrado.</p>`; return; }
-            let htmlContent = "";
-            inativas.forEach(n => {
-                htmlContent += `
-                    <div class="border p-4 rounded flex flex-col md:flex-row justify-between items-center bg-gray-50 gap-4">
-                        <div>
-                            <h4 class="font-bold text-lg">${n.clientName}</h4>
-                            <div class="text-xs text-gray-600 mb-1">CPF: ${n.cpf || '-'} | Tel: ${n.tel || '-'}</div>
-                            <span class="text-[10px] px-2 py-1 border rounded font-bold bg-gray-200">${n.status}</span>
-                        </div>
-                        <button onclick="openDetails('${n.id}')" class="bg-gray-800 text-white px-4 py-2 rounded text-sm font-bold shadow">Ver Histórico</button>
-                    </div>
-                `;
-            });
-            list.innerHTML = htmlContent;
-        }
-
-        /* --- ABRIR MODAL DE NOVO CLIENTE (DIRETO NOS 4 CAMPOS) --- */
-        function openNewModal() {
-            document.getElementById('newClientName').value = "";
-            document.getElementById('newCpf').value = "";
-            document.getElementById('newTel').value = "";
-            document.getElementById('newEmail').value = "";
-            document.getElementById('newObservation').value = "";
-
-            document.getElementById('stepFillData').style.display = 'block';
-
-            isModalOpen = true;
-            openModal('newNegotiationModal');
-        }
-
-        /* --- SALVAR NOVO CLIENTE COM TRAVA AUTOMÁTICA DE DUPLICIDADE --- */
-        function createNegotiation() {
-            const clientName = document.getElementById('newClientName').value.trim();
-            const cpf = document.getElementById('newCpf').value.trim();
-            const tel = document.getElementById('newTel').value.trim();
-            const email = document.getElementById('newEmail').value.trim();
-            const obs = document.getElementById('newObservation').value.trim();
-
-            if(!clientName || !tel || !email) { 
-                showCustomAlert("Campos Obrigatórios", "Nome, Telefone e E-mail são obrigatórios para o cadastro!"); 
-                return; 
-            }
-
-            const cleanCpfVal = cleanNumbers(cpf);
-            const cleanTelVal = cleanNumbers(tel);
-
-            const existingClient = db.find(n => {
-                const dbCpf = cleanNumbers(n.cpf);
-                const dbTel = cleanNumbers(n.tel);
-                return (cleanCpfVal && dbCpf && dbCpf === cleanCpfVal) || 
-                       (cleanTelVal && dbTel && dbTel === cleanTelVal);
-            });
-
-            if (existingClient) {
-                showCustomAlert(
-                    "Cliente Já Cadastrado!", 
-                    `O cliente "${existingClient.clientName}" já possui cadastro com este CPF/Telefone. Abrindo a ficha existente...`
-                );
-                closeModal('newNegotiationModal');
-                openDetails(existingClient.id);
-                return;
-            }
-
-            const newId = generateId();
-
-            const newClient = {
-                id: newId, 
-                clientName: clientName, 
-                cpf: cpf || "Não informado", 
-                tel: tel || "Não informado", 
-                email: email || "Não informado",
-                responsible: operator, 
-                status: "Em Atendimento / Novo", 
-                returnDate: "", 
-                returnTime: "", 
-                allowTakeover: document.getElementById('newAllowTakeover').value,
-                failedAttempts: 0, 
-                observations: obs ? [obs] : [], 
-                proposals: [], 
-                createdAt: getTimestamp(),
-                timeline: [{ 
-                    date: getTimestamp(), 
-                    operator: operator, 
-                    action: "Criação do Cadastro", 
-                    detail: `Cadastrado por ${operator}${obs ? ' - Obs: ' + obs : ''}` 
-                }]
-            };
-
-            db.push(newClient);
-            saveData(); 
-            closeModal('newNegotiationModal');
-
-            openDetails(newId);
-        }
-
-        function deleteCurrentNegotiation() {
-            const neg = db.find(n => n.id === currentNegotiationId);
-            if (!neg) return;
-
-            showCustomConfirm(
-                "⚠️ EXCLUIR REGISTRO",
-                `Tem certeza de que deseja EXCLUIR permanentemente o cadastro de:\n\n👉 "${neg.clientName}"?\n\nEsta ação apaga todo o histórico e não poderá ser desfeita!`,
-                function() {
-                    db = db.filter(n => n.id !== currentNegotiationId);
-                    saveData();
-                    closeDetailsModal();
-                    showCustomAlert("Registro Excluído", `O cliente "${neg.clientName}" foi removido com sucesso.`);
-                }
-            );
-        }
-
-        function toggleReturnDate(selectId, dateDivId) {
-            const val = document.getElementById(selectId).value;
-            document.getElementById(dateDivId).style.display = (['Concluído', 'Acordo Aceito / Concluído', 'Não Atendido'].includes(val)) ? 'none' : 'block';
-        }
-
-        function takeover(id) {
-            const neg = db.find(n => n.id === id);
-            neg.responsible = operator;
-            neg.timeline.push({ date: getTimestamp(), operator: operator, action: "Assumiu Atendimento", detail: `Assumido por ${operator}` });
-            saveData();
-            openDetails(id);
-        }
-
-        function openDetails(id) {
-            currentNegotiationId = id;
-            isModalOpen = true;
-            const neg = db.find(n => n.id === id);
-            neg.responsible = operator;
-            if (neg.status === "Importado / Novo") neg.status = "Em Atendimento / Novo";
-            saveData();
-
-            document.getElementById('detailClientName').innerText = neg.clientName;
-            document.getElementById('detailCpf').innerText = neg.cpf || 'Não informado';
-            document.getElementById('detailTel').innerText = neg.tel || 'Não informado';
-            document.getElementById('detailEmail').innerText = neg.email || 'Não informado';
-            document.getElementById('detailResponsible').innerText = neg.responsible;
-            document.getElementById('detailStatusBadge').innerText = neg.status;
-            document.getElementById('detailFailedAttempts').innerText = neg.failedAttempts || 0;
-            document.getElementById('editClientBox').classList.add('hidden');
-
-            document.getElementById('actionStatus').value = neg.status === "Cobrança Recorrente" ? "Cobrança Recorrente" : "Retornar Dia";
-            toggleReturnDate('actionStatus', 'actionReturnDateDiv');
-
-            document.getElementById('actionReturnDate').value = neg.returnDate || "";
-            document.getElementById('actionReturnTime').value = neg.returnTime || "";
-            document.getElementById('actionObservation').value = "";
-            document.getElementById('checkMissedCall').checked = false;
-
-            document.getElementById('propAtrasadoQtd').value = neg.propAtrasadoQtd || "";
-            document.getElementById('propFuturoQtd').value = neg.propFuturoQtd || "";
-            document.getElementById('propNovoQtd').value = neg.propNovoQtd || "";
-            document.getElementById('propNovoValor').value = neg.propNovoValor || "";
-            document.getElementById('propVencimento').value = neg.propVencimento || "";
-            document.getElementById('propDesconto').value = neg.propDesconto || "";
-            document.getElementById('propRenegociarFuturo').value = neg.propRenegociarFuturo || "Não";
-
-            if (neg.propType) {
-                const radios = document.getElementsByName('agreementType');
-                for (let r of radios) {
-                    if (r.value === neg.propType) r.checked = true;
-                }
-            }
-
-            generateTermoAcordo(true); 
-
-            document.getElementById('whatsappMessageInput').value = `Olá ${neg.clientName}. Tudo bem? Aqui é ${operator}, da Escola Instructiva. Gostaria muito de falar contigo. Podemos conversar um minutinho?`;
-
-            renderTimeline(neg);
-            openModal('detailsModal');
-        }
-
-        function renderTimeline(neg) {
-            const container = document.getElementById('timelineContainer');
-            container.innerHTML = "";
-            if(!neg.timeline) return;
-            let htmlContent = "";
-            neg.timeline.slice().reverse().forEach(t => {
-                htmlContent += `
-                    <div class="mb-4 border-l-2 border-gray-300 pl-4 relative">
-                        <i class="fas fa-info-circle absolute -left-[9px] top-1 bg-gray-50 text-blue-500"></i>
-                        <p class="text-xs text-gray-500">${t.date} - <strong>${t.operator}</strong></p>
-                        <p class="text-sm font-bold mt-1">${t.action}</p>
-                        <p class="text-sm text-gray-700 bg-white p-2 border rounded mt-1">${t.detail}</p>
-                    </div>
-                `;
-            });
-            container.innerHTML = htmlContent;
-        }
-
-        function saveUnifiedUpdates() {
-            const neg = db.find(n => n.id === currentNegotiationId);
-            const newStatus = document.getElementById('actionStatus').value;
-            const returnDate = document.getElementById('actionReturnDate').value;
-            const returnTime = document.getElementById('actionReturnTime').value;
-            const missedCallChecked = document.getElementById('checkMissedCall').checked;
-            const observationText = document.getElementById('actionObservation').value.trim();
-
-            let tipoAcordo = "Reparcelamento";
-            const radios = document.getElementsByName('agreementType');
-            for (let r of radios) { if (r.checked) tipoAcordo = r.value; }
-
-            neg.propType = tipoAcordo;
-            neg.propAtrasadoQtd = document.getElementById('propAtrasadoQtd').value;
-            neg.propFuturoQtd = document.getElementById('propFuturoQtd').value;
-            neg.propNovoQtd = document.getElementById('propNovoQtd').value;
-            neg.propNovoValor = document.getElementById('propNovoValor').value;
-            neg.propVencimento = document.getElementById('propVencimento').value;
-            neg.propDesconto = document.getElementById('propDesconto').value;
-            neg.propRenegociarFuturo = document.getElementById('propRenegociarFuturo').value;
-
-            let summaryDetails = [];
-
-            if (newStatus === "Acordo Aceito / Concluído") {
-                 summaryDetails.push(`✅ Acordo Fechado e Aceito pelo Cliente: ${tipoAcordo} - ${neg.propNovoQtd}x de R$ ${neg.propNovoValor}`);
-            } else if (newStatus === "Cobrança Recorrente") {
-                 summaryDetails.push(`🔄 Status definido como Cobrança Recorrente (Acompanhamento Mês a Mês)`);
-            }
-
-            if (missedCallChecked) {
-                neg.failedAttempts = (neg.failedAttempts || 0) + 1;
-                summaryDetails.push(`Tentativa não atendida (Falhas: ${neg.failedAttempts})`);
-            }
-
-            neg.status = newStatus;
-            neg.returnDate = returnDate;
-            neg.returnTime = returnTime;
-            if (observationText) {
-                if (!neg.observations) neg.observations = [];
-                neg.observations.push(observationText);
-                summaryDetails.push(`Obs: ${observationText}`);
-            }
-
-            neg.timeline.push({
-                date: getTimestamp(), operator: operator,
-                action: "Atualização de Negociação",
-                detail: summaryDetails.join(" | ") || `Status alterado para ${newStatus}`
-            });
-
-            saveData();
-            showCustomAlert("Sucesso", "Alterações salvas com sucesso!");
-
-            document.getElementById('detailStatusBadge').innerText = neg.status;
-            document.getElementById('detailFailedAttempts').innerText = neg.failedAttempts || 0;
-            document.getElementById('actionObservation').value = '';
-            document.getElementById('checkMissedCall').checked = false;
-            renderTimeline(neg);
-        }
-
-        function closeDetailsModal() { 
-            isModalOpen = false; 
-            currentNegotiationId = null;
-            closeModal('detailsModal');
-
-            document.getElementById('searchInput').value = ""; 
-            renderPanels();
-        }
-
-        function executeResumeNegotiation() {
-            const neg = db.find(n => n.id === currentNegotiationId);
-            neg.status = "Retornar Dia";
-            saveData();
-            document.getElementById('detailStatusBadge').innerText = neg.status;
-        }
-
-        function exportCSV() {
-            const neg = db.find(n => n.id === currentNegotiationId);
-            let csv = "Data,Operador,Acao,Detalhes\n";
-            neg.timeline.forEach(t => { csv += `"${t.date}","${t.operator}","${t.action}","${t.detail.replace(/"/g, '""')}"\n`; });
-            const link = document.createElement("a");
-            link.setAttribute("href", encodeURI("data:text/csv;charset=utf-8," + csv));
-            link.setAttribute("download", `historico_${neg.clientName.replace(/\s+/g, '_')}.csv`);
-            document.body.appendChild(link); link.click(); document.body.removeChild(link);
-        }
-
-        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-
-        function closeModal(id) { 
-            document.getElementById(id).style.display = 'none'; 
-            if(id === 'importModal' || id === 'newNegotiationModal') isModalOpen = false;
-        }
-    </script>
-</body>
-</html>
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 4. EVENTOS
+    // =========================================================================
+    btnStart.addEventListener("click", () => {
+      estado.iniciado = true;
+      estado.indice = 0;
+      estado.jogador = inputPlayer.value.trim() || "Equipe";
+      estado.fotos = [];
+      salvarEstado();
+      renderizar();
+    });
+
+    btnCompleted.addEventListener("click", () => {
+      btnCompleted.classList.add("hidden");
+      photoSection.classList.remove("hidden");
+    });
+
+    btnOpenCamera.add
