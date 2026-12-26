@@ -88,9 +88,7 @@
     }
     .section-header p { color: var(--text-muted); font-size: 14.5px; }
 
-    /* ===========================
-       MENU SUPERIOR FIXO
-       =========================== */
+    /* MENU SUPERIOR FIXO */
     .topbar {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -157,7 +155,7 @@
       justify-content: center;
     }
 
-    /* HERO */
+    /* HERO (SEM FOTO) */
     .hero {
       position: relative;
       min-height: 90vh;
@@ -165,16 +163,9 @@
       flex-direction: column;
       justify-content: flex-end;
       color: #ffffff;
-      background-color: var(--bg-dark);
+      background: linear-gradient(135deg, #242321 0%, #141413 100%);
       overflow: hidden;
       padding-top: var(--nav-height);
-    }
-    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(15,14,13,0.5) 0%, rgba(15,14,13,0.25) 40%, rgba(15,14,13,0.84) 100%);
-      z-index: 1;
     }
     .hero-content { position: relative; z-index: 2; padding-bottom: 64px; max-width: 620px; }
     .hero-badge {
@@ -196,10 +187,22 @@
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
     .hero-trust { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12.5px; color: rgba(255,255,255,0.78); }
 
+    /* ESPAÇO RESERVADO SEM IMAGEM */
+    .photo-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+      border-radius: var(--radius-lg);
+      border: 1px dashed var(--border-soft);
+    }
+
     /* O QUE FAZEMOS */
     .services-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 48px; align-items: start; }
-    .services-photo { width: 100%; aspect-ratio: 4 / 4.8; border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-card); }
-    .services-photo img { width: 100%; height: 100%; }
+    .services-photo { width: 100%; aspect-ratio: 4 / 4.8; }
 
     .accordion { border-top: 1px solid var(--border-soft); margin-bottom: 28px; }
     .accordion-item { border-bottom: 1px solid var(--border-soft); }
@@ -229,16 +232,9 @@
     .highlight-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; color: rgba(255,255,255,0.9); }
     .highlight-list li::before { content: "•"; color: var(--accent-earth); margin-right: 8px; }
 
-    /* ===========================
-       CARROSSEL DE PROJETOS
-       =========================== */
-    .projects-carousel {
-      position: relative;
-    }
-    .projects-viewport {
-      overflow: hidden;
-      border-radius: var(--radius-lg);
-    }
+    /* CARROSSEL DE PROJETOS */
+    .projects-carousel { position: relative; }
+    .projects-viewport { overflow: hidden; border-radius: var(--radius-lg); }
     .projects-track {
       display: flex;
       gap: 20px;
@@ -257,28 +253,10 @@
       transform: translateY(-3px);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
     }
-    .project-thumb {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #dfd9cf;
-      overflow: hidden;
-      position: relative;
-    }
-    .project-thumb img {
-      width: 100%;
-      height: 100%;
-      transition: transform 0.4s ease;
-    }
-    .project-card:hover .project-thumb img {
-      transform: scale(1.04);
-    }
-    .project-meta {
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .project-thumb { width: 100%; aspect-ratio: 4 / 3; background: #dfd9cf; overflow: hidden; position: relative; }
+    .project-thumb img { width: 100%; height: 100%; transition: transform 0.4s ease; }
+    .project-card:hover .project-thumb img { transform: scale(1.04); }
+    .project-meta { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .project-meta h3 { font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; }
     .project-meta span { font-size: 11.5px; color: var(--text-muted); }
 
@@ -286,19 +264,14 @@
       position: absolute;
       top: 42%;
       transform: translateY(-50%);
-      width: 42px;
-      height: 42px;
+      width: 42px; height: 42px;
       border-radius: 50%;
       border: 1px solid var(--border-soft);
       background: rgba(255, 255, 255, 0.94);
       color: var(--bg-dark);
-      font-size: 22px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 5;
+      font-size: 22px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 5;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
       transition: background 0.2s ease, transform 0.2s ease;
     }
@@ -306,9 +279,7 @@
     .carousel-arrow.prev { left: -14px; }
     .carousel-arrow.next { right: -14px; }
 
-    /* ===========================
-       POPUP / LIGHTBOX
-       =========================== */
+    /* POPUP / LIGHTBOX */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -322,69 +293,41 @@
       padding: 24px;
     }
     .lightbox.open { display: flex; }
-
     .lightbox-inner {
       position: relative;
       max-width: min(92vw, 960px);
       max-height: 86vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
       user-select: none;
     }
     .lightbox-img {
-      max-width: 100%;
-      max-height: 76vh;
+      max-width: 100%; max-height: 76vh;
       border-radius: 10px;
       object-fit: contain;
       background: #1d1c1a;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .lightbox-caption {
-      color: rgba(255, 255, 255, 0.9);
-      font-size: 13.5px;
-      text-align: center;
-    }
-    .lightbox-caption span {
-      color: rgba(255, 255, 255, 0.6);
-      margin-left: 8px;
-      font-size: 12.5px;
-    }
+    .lightbox-caption { color: rgba(255, 255, 255, 0.9); font-size: 13.5px; text-align: center; }
+    .lightbox-caption span { color: rgba(255, 255, 255, 0.6); margin-left: 8px; font-size: 12.5px; }
     .lightbox-close {
-      position: fixed;
-      top: 20px;
-      right: 24px;
-      width: 42px;
-      height: 42px;
+      position: fixed; top: 20px; right: 24px;
+      width: 42px; height: 42px;
       border-radius: 50%;
       border: 1px solid rgba(255,255,255,0.3);
       background: rgba(255,255,255,0.1);
-      color: #ffffff;
-      font-size: 22px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      color: #ffffff; font-size: 22px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
       transition: background 0.2s ease;
     }
     .lightbox-close:hover { background: rgba(255,255,255,0.22); }
-
     .lightbox-nav {
-      position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 46px;
-      height: 46px;
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 46px; height: 46px;
       border-radius: 50%;
       border: 1px solid rgba(255,255,255,0.3);
       background: rgba(255,255,255,0.1);
-      color: #ffffff;
-      font-size: 26px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      color: #ffffff; font-size: 26px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
       transition: background 0.2s ease;
     }
     .lightbox-nav:hover { background: rgba(255,255,255,0.22); }
@@ -418,8 +361,7 @@
 
     /* EQUIPE */
     .team-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; max-width: 680px; margin: 0 auto; }
-    .team-card-photo { width: 100%; aspect-ratio: 4 / 4.5; border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-card); margin-bottom: 14px; }
-    .team-card-photo img { width: 100%; height: 100%; object-position: top; }
+    .team-card-photo { width: 100%; aspect-ratio: 4 / 4.5; margin-bottom: 14px; }
     .team-card h3 { font-size: 15.5px; font-weight: 600; }
     .team-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
     .team-link { font-size: 12.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
@@ -436,7 +378,7 @@
     .stars { color: var(--text-main); font-size: 13px; letter-spacing: 2px; margin-bottom: 14px; }
     .testimonial-card blockquote { font-size: 13.5px; color: var(--text-main); line-height: 1.6; margin-bottom: 18px; }
     .testimonial-author { font-size: 12.5px; font-weight: 600; color: var(--text-main); }
-    .carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
+    .carousel-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
     .dot {
       width: 7px; height: 7px;
       border-radius: 50%; border: none;
@@ -511,10 +453,8 @@
     </div>
   </nav>
 
-  <!-- HERO -->
+  <!-- HERO (SEM FOTO) -->
   <header class="hero" id="topo">
-    <img class="hero-bg" src="img/IMG_5452.JPG" alt="Imagem de capa" />
-    <div class="hero-overlay"></div>
     <div class="container">
       <div class="hero-content">
         <span class="hero-badge">Categoria · Cidade – UF</span>
@@ -533,7 +473,7 @@
   </header>
 
   <main>
-    <!-- O QUE FAZEMOS -->
+    <!-- O QUE FAZEMOS (SEM FOTO) -->
     <section class="section" id="servicos">
       <div class="container">
         <div class="section-header">
@@ -542,8 +482,8 @@
         </div>
 
         <div class="services-grid">
-          <div class="services-photo">
-            <img src="img/IMG_5453.JPG" alt="Foto destaque de serviços" />
+          <div class="services-photo photo-placeholder">
+            <span>Espaço para foto de serviços</span>
           </div>
 
           <div>
@@ -620,12 +560,12 @@
       </div>
     </section>
 
-    <!-- NOSSOS PROJETOS (CARROSSEL AUTOMÁTICO + POPUP) -->
+    <!-- PROJETO 1 (ÚNICA SEÇÃO COM FOTOS) -->
     <section class="section" id="projetos">
       <div class="container">
         <div class="section-header">
-          <h2>Nossos projetos</h2>
-          <p>Clique em qualquer foto para ampliar e navegar entre os projetos.</p>
+          <h2>Projeto 1</h2>
+          <p>Clique em qualquer foto para ampliar e navegar entre as imagens.</p>
         </div>
 
         <div class="projects-carousel" id="projectsCarousel">
@@ -694,7 +634,7 @@
       </div>
     </section>
 
-    <!-- EQUIPE -->
+    <!-- EQUIPE (SEM FOTO) -->
     <section class="section" id="equipe">
       <div class="container">
         <div class="section-header">
@@ -704,14 +644,14 @@
 
         <div class="team-grid">
           <article class="team-card">
-            <div class="team-card-photo"><img src="img/IMG_5476.JPG" alt="Profissional 1" /></div>
+            <div class="team-card-photo photo-placeholder"><span>Sem foto</span></div>
             <h3>Nome Sobrenome</h3>
             <p>Cargo / Formação</p>
             <a href="https://wa.me/5500000000000" target="_blank" rel="noopener" class="team-link">Falar diretamente</a>
           </article>
 
           <article class="team-card">
-            <div class="team-card-photo"><img src="img/IMG_5477.JPG" alt="Profissional 2" /></div>
+            <div class="team-card-photo photo-placeholder"><span>Sem foto</span></div>
             <h3>Nome Sobrenome</h3>
             <p>Cargo / Formação</p>
             <a href="https://wa.me/5500000000000" target="_blank" rel="noopener" class="team-link">Falar diretamente</a>
@@ -765,7 +705,7 @@
     </div>
   </footer>
 
-  <!-- POPUP / LIGHTBOX DE PROJETOS -->
+  <!-- POPUP / LIGHTBOX DO PROJETO 1 -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualização do projeto">
     <button class="lightbox-close" id="lbClose" type="button" aria-label="Fechar popup">×</button>
     <button class="lightbox-nav prev" id="lbPrev" type="button" aria-label="Foto anterior">‹</button>
@@ -820,25 +760,16 @@
       });
     });
 
-    // ===========================
-    // CARROSSEL DE PROJETOS + POPUP
-    // ===========================
+    // FOTOS DO PROJETO 1
     const projectsData = [
-      { src: 'img/IMG_5454.JPG', title: 'Projeto 01', category: 'Residencial' },
-      { src: 'img/IMG_5455.JPG', title: 'Projeto 02', category: 'Residencial' },
-      { src: 'img/IMG_5462.JPG', title: 'Projeto 03', category: 'Interiores' },
-      { src: 'img/IMG_5463.JPG', title: 'Projeto 04', category: 'Interiores' },
-      { src: 'img/IMG_5464.JPG', title: 'Projeto 05', category: 'Residencial' },
-      { src: 'img/IMG_5467.JPG', title: 'Projeto 06', category: 'Comercial' },
-      { src: 'img/IMG_5474.JPG', title: 'Projeto 07', category: 'Residencial' },
-      { src: 'img/IMG_5475.JPG', title: 'Projeto 08', category: 'Interiores' },
-      { src: 'img/IMG_5484.JPG', title: 'Projeto 09', category: 'Residencial' },
-      { src: 'img/IMG_5485.JPG', title: 'Projeto 10', category: 'Interiores' },
-      { src: 'img/IMG_5486.JPG', title: 'Projeto 11', category: 'Residencial' },
-      { src: 'img/IMG_5487.JPG', title: 'Projeto 12', category: 'Comercial' },
-      { src: 'img/IMG_5495.JPG', title: 'Projeto 13', category: 'Residencial' },
-      { src: 'img/IMG_5496.JPG', title: 'Projeto 14', category: 'Interiores' },
-      { src: 'img/IMG_5497.JPG', title: 'Projeto 15', category: 'Residencial' }
+      { src: 'proj1/IMG_5867.JPG', title: 'Projeto 1 — Foto 01', category: 'Projeto 1' },
+      { src: 'proj1/IMG_5868.JPG', title: 'Projeto 1 — Foto 02', category: 'Projeto 1' },
+      { src: 'proj1/IMG_5869.JPG', title: 'Projeto 1 — Foto 03', category: 'Projeto 1' },
+      { src: 'proj1/IMG_5870.JPG', title: 'Projeto 1 — Foto 04', category: 'Projeto 1' },
+      { src: 'proj1/IMG_5871.JPG', title: 'Projeto 1 — Foto 05', category: 'Projeto 1' },
+      { src: 'proj1/IMG_5872.JPG', title: 'Projeto 1 — Foto 06', category: 'Projeto 1' },
+      { src: 'proj1/IMG_5873.JPG', title: 'Projeto 1 — Foto 07', category: 'Projeto 1' },
+      { src: 'proj1/IMG_5874.JPG', title: 'Projeto 1 — Foto 08', category: 'Projeto 1' }
     ];
 
     const projTrack = document.getElementById('projectsTrack');
@@ -906,9 +837,7 @@
     function stopProjAuto() {
       if (projTimer) { clearInterval(projTimer); projTimer = null; }
     }
-    function restartProjAuto() {
-      startProjAuto();
-    }
+    function restartProjAuto() { startProjAuto(); }
 
     projNextBtn.addEventListener('click', () => { nextProj(); restartProjAuto(); });
     projPrevBtn.addEventListener('click', () => { prevProj(); restartProjAuto(); });
@@ -958,12 +887,10 @@
     lbPrev.addEventListener('click', (e) => { e.stopPropagation(); showLightboxImage(lbIndex - 1); });
     lbNext.addEventListener('click', (e) => { e.stopPropagation(); showLightboxImage(lbIndex + 1); });
 
-    // Fechar ao clicar fora da imagem/botões
     lightbox.addEventListener('click', (e) => {
       if (e.target === lightbox) closeLightbox();
     });
 
-    // Teclado dentro do popup (Esc, seta esquerda, seta direita)
     document.addEventListener('keydown', (e) => {
       if (!lightbox.classList.contains('open')) return;
       if (e.key === 'Escape') closeLightbox();
@@ -971,7 +898,6 @@
       if (e.key === 'ArrowLeft') showLightboxImage(lbIndex - 1);
     });
 
-    // Swipe lateral (deslizar o dedo no celular dentro do popup)
     let touchStartX = 0;
     lightbox.addEventListener('touchstart', (e) => {
       touchStartX = e.changedTouches[0].screenX;
