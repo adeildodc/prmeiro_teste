@@ -246,16 +246,38 @@
       background: var(--bg-card);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      cursor: pointer;
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
-    .project-card:hover {
+    .project-card.has-photos { cursor: pointer; }
+    .project-card.has-photos:hover {
       transform: translateY(-3px);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
     }
-    .project-thumb { width: 100%; aspect-ratio: 4 / 3; background: #dfd9cf; overflow: hidden; position: relative; }
+    .project-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #dfd9cf;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
     .project-thumb img { width: 100%; height: 100%; transition: transform 0.4s ease; }
-    .project-card:hover .project-thumb img { transform: scale(1.04); }
+    .project-card.has-photos:hover .project-thumb img { transform: scale(1.04); }
+    .photo-count-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(20, 20, 19, 0.78);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
     .project-meta { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .project-meta h3 { font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; }
     .project-meta span { font-size: 11.5px; color: var(--text-muted); }
@@ -560,12 +582,12 @@
       </div>
     </section>
 
-    <!-- PROJETO 1 (ÚNICA SEÇÃO COM FOTOS) -->
+    <!-- NOSSOS PROJETOS (CARROSSEL COM 8 PROJETOS; SÓ O 01 TEM FOTOS) -->
     <section class="section" id="projetos">
       <div class="container">
         <div class="section-header">
-          <h2>Projeto 1</h2>
-          <p>Clique em qualquer foto para ampliar e navegar entre as imagens.</p>
+          <h2>Nossos projetos</h2>
+          <p>Clique no Projeto 01 para abrir e navegar pelas 8 fotos.</p>
         </div>
 
         <div class="projects-carousel" id="projectsCarousel">
@@ -705,7 +727,7 @@
     </div>
   </footer>
 
-  <!-- POPUP / LIGHTBOX DO PROJETO 1 -->
+  <!-- POPUP / LIGHTBOX -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualização do projeto">
     <button class="lightbox-close" id="lbClose" type="button" aria-label="Fechar popup">×</button>
     <button class="lightbox-nav prev" id="lbPrev" type="button" aria-label="Foto anterior">‹</button>
@@ -760,16 +782,29 @@
       });
     });
 
-    // FOTOS DO PROJETO 1
+    // CARROSSEL: 8 projetos mantidos; apenas o Projeto 01 tem fotos carregadas (proj1/)
     const projectsData = [
-      { src: 'proj1/IMG_5867.JPG', title: 'Projeto 1 — Foto 01', category: 'Projeto 1' },
-      { src: 'proj1/IMG_5868.JPG', title: 'Projeto 1 — Foto 02', category: 'Projeto 1' },
-      { src: 'proj1/IMG_5869.JPG', title: 'Projeto 1 — Foto 03', category: 'Projeto 1' },
-      { src: 'proj1/IMG_5870.JPG', title: 'Projeto 1 — Foto 04', category: 'Projeto 1' },
-      { src: 'proj1/IMG_5871.JPG', title: 'Projeto 1 — Foto 05', category: 'Projeto 1' },
-      { src: 'proj1/IMG_5872.JPG', title: 'Projeto 1 — Foto 06', category: 'Projeto 1' },
-      { src: 'proj1/IMG_5873.JPG', title: 'Projeto 1 — Foto 07', category: 'Projeto 1' },
-      { src: 'proj1/IMG_5874.JPG', title: 'Projeto 1 — Foto 08', category: 'Projeto 1' }
+      {
+        title: 'Projeto 01',
+        category: 'Residencial',
+        photos: [
+          'proj1/IMG_5867.JPG',
+          'proj1/IMG_5868.JPG',
+          'proj1/IMG_5869.JPG',
+          'proj1/IMG_5870.JPG',
+          'proj1/IMG_5871.JPG',
+          'proj1/IMG_5872.JPG',
+          'proj1/IMG_5873.JPG',
+          'proj1/IMG_5874.JPG'
+        ]
+      },
+      { title: 'Projeto 02', category: 'Residencial', photos: [] },
+      { title: 'Projeto 03', category: 'Interiores', photos: [] },
+      { title: 'Projeto 04', category: 'Interiores', photos: [] },
+      { title: 'Projeto 05', category: 'Residencial', photos: [] },
+      { title: 'Projeto 06', category: 'Comercial', photos: [] },
+      { title: 'Projeto 07', category: 'Residencial', photos: [] },
+      { title: 'Projeto 08', category: 'Interiores', photos: [] }
     ];
 
     const projTrack = document.getElementById('projectsTrack');
@@ -778,12 +813,20 @@
     const projPrevBtn = document.getElementById('projPrev');
     const projNextBtn = document.getElementById('projNext');
 
-    projTrack.innerHTML = projectsData.map((p, idx) => `
-      <article class="project-card" data-index="${idx}">
-        <div class="project-thumb"><img src="${p.src}" alt="${p.title}" loading="lazy" /></div>
-        <div class="project-meta"><h3>${p.title}</h3><span>${p.category}</span></div>
-      </article>
-    `).join('');
+    projTrack.innerHTML = projectsData.map((p, idx) => {
+      const hasPhotos = p.photos.length > 0;
+      const thumbContent = hasPhotos
+        ? `<img src="${p.photos[0]}" alt="${p.title}" loading="lazy" />
+           <span class="photo-count-badge">${p.photos.length} fotos</span>`
+        : `<span>Sem foto</span>`;
+
+      return `
+        <article class="project-card ${hasPhotos ? 'has-photos' : ''}" data-index="${idx}">
+          <div class="project-thumb">${thumbContent}</div>
+          <div class="project-meta"><h3>${p.title}</h3><span>${p.category}</span></div>
+        </article>
+      `;
+    }).join('');
 
     let projIndex = 0;
     let projTimer = null;
@@ -847,26 +890,30 @@
     });
     window.addEventListener('resize', updateProjCarousel);
 
-    // Lightbox / Popup
+    // Lightbox / Popup (mostra as fotos do projeto clicado)
     const lightbox = document.getElementById('lightbox');
     const lbImg = document.getElementById('lbImg');
     const lbCaption = document.getElementById('lbCaption');
     const lbClose = document.getElementById('lbClose');
     const lbPrev = document.getElementById('lbPrev');
     const lbNext = document.getElementById('lbNext');
+    let activeProject = null;
     let lbIndex = 0;
 
     function showLightboxImage(idx) {
-      lbIndex = (idx + projectsData.length) % projectsData.length;
-      const item = projectsData[lbIndex];
-      lbImg.src = item.src;
-      lbImg.alt = item.title;
-      lbCaption.innerHTML = `<strong>${item.title}</strong><span>${item.category} · ${lbIndex + 1}/${projectsData.length}</span>`;
+      if (!activeProject || activeProject.photos.length === 0) return;
+      lbIndex = (idx + activeProject.photos.length) % activeProject.photos.length;
+      lbImg.src = activeProject.photos[lbIndex];
+      lbImg.alt = `${activeProject.title} — Foto ${lbIndex + 1}`;
+      lbCaption.innerHTML = `<strong>${activeProject.title}</strong><span>${activeProject.category} · ${lbIndex + 1}/${activeProject.photos.length}</span>`;
     }
 
-    function openLightbox(idx) {
+    function openLightbox(projIdx) {
+      const proj = projectsData[projIdx];
+      if (!proj || proj.photos.length === 0) return;
+      activeProject = proj;
       stopProjAuto();
-      showLightboxImage(idx);
+      showLightboxImage(0);
       lightbox.classList.add('open');
       document.body.classList.add('no-scroll');
     }
@@ -878,7 +925,7 @@
     }
 
     projTrack.addEventListener('click', (e) => {
-      const card = e.target.closest('.project-card');
+      const card = e.target.closest('.project-card.has-photos');
       if (!card) return;
       openLightbox(Number(card.dataset.index));
     });
